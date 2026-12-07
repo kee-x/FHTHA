@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-07",
+  "python_version": "3.12.13",
+  "environment": "tmp/submission-env",
+  "method": "Fresh uv environment; requirements.lock installed from the project cache.",
+  "packages_installed": 51,
+  "install_seconds": 12.24,
+  "dependency_check": "All installed packages are compatible.",
+  "sql_cli_drug_count": 200,
+  "scope": "Offline installation verified. Internet download time and the model download on a clean machine were not measured."
+}

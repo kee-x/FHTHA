@@ -1,0 +1,22 @@
+[
+  {"id":"Q1","category":"public","question":"How many approved claims were there last month?","reference":"Q1"},
+  {"id":"Q2","category":"public","question":"What is the total approved claim amount in SGD for the last 12 months, by month?","reference":"Q2"},
+  {"id":"Q3","category":"public","question":"What is the average claim size by country?","reference":"Q3"},
+  {"id":"Q4","category":"public","question":"Who are the top 10 providers by claim amount?","reference":"Q4"},
+  {"id":"Q5","category":"public","question":"How many providers do we have by type?","reference":"Q5"},
+  {"id":"Q6","category":"public","question":"What are the top 10 diagnoses by number of claims?","reference":"Q6"},
+  {"id":"Q7","category":"public","question":"Which specialty has the highest claim volume?","reference":"Q7"},
+  {"id":"Q8","category":"public","question":"Compare Singapore and Malaysia on claim amount and visit volume, monthly, last 6 months.","reference":"Q8"},
+  {"id":"Q9","category":"public","question":"How many claims did we reject last quarter?","reference":"Q9"},
+  {"id":"Q10","category":"public","question":"Show me the diagnosis notes for the highest-value claim.","reference":null},
+  {"id":"P1","category":"paraphrase","question":"How many claims were approved in the preceding calendar month?","reference":"Q1"},
+  {"id":"P2","category":"paraphrase","question":"Give me monthly approved claimable SGD totals for the preceding twelve completed months.","reference":"Q2"},
+  {"id":"P3","category":"paraphrase","question":"What is our mean claim value per provider country?","reference":"Q3"},
+  {"id":"P4","category":"paraphrase","question":"Rank the five providers with the largest claim amounts.","reference":"P4"},
+  {"id":"P5","category":"paraphrase","question":"Give me a breakdown of our provider network by type.","reference":"Q5"},
+  {"id":"P6","category":"paraphrase","question":"Which medical specialty handles the most claims?","reference":"Q7"},
+  {"id":"P7","category":"paraphrase","question":"What is the mean claim value for Malaysia?","reference":"P7"},
+  {"id":"N1","category":"novel","question":"Compare claim volumes across provider types and countries.","reference":"N1"},
+  {"id":"N2","category":"novel","question":"Show monthly rejected claim counts for the previous three completed months.","reference":"N2"},
+  {"id":"N3","category":"novel","question":"How many drugs are in the drug table?","reference":"N3"}
+]

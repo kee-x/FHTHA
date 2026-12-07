@@ -1,0 +1,20 @@
+# Business assumptions requiring owner confirmation
+
+| Ambiguity | Decision and reason | Effect / owner question |
+|---|---|---|
+| Repeated claim IDs | Latest loaded_at before end of as-of day is the snapshot; no supplied ties. Deterministic safe-column ordering breaks ties. | Avoid double-counting updates. Is loaded_at an authoritative version clock? How should conflicting ties be handled? |
+| Overlapping status events | Events beyond as-of day are not effective; voided > rejected > approved > pending. | Approved/rejected totals describe net snapshot status, not gross transition history. Does a later reapproval override a rejection? |
+| Visit identity | One canonical claim = one visit proxy; COUNT(DISTINCT claim_id). | True encounter volume cannot be measured without visit ID; multiple claims per real visit are indistinguishable. |
+| claim_amt vs grand_total | claim_amt is claimable amount; grand_total is submitted gross. Approved amount means claim_amt on net-approved claims, not verified payment. | Confirm financial dictionary and tax/benefit exclusions. Average claim size uses all nonvoided claimable amounts. |
+| Unqualified claim amount | Use nonvoided claim_amt converted to SGD for comparable totals and rankings, with disclosure. | Confirm desired statuses and monetary basis. No SUM of incompatible local currencies. |
+| FX direction/date | Stored rate is local units per SGD; divide. SGD is already SGD. Row rate is used without external lookup. | Inferred from magnitudes, not authoritative metadata; historical market accuracy unverified. Confirm target, direction, source and rate timestamp. |
+| Missing conversion/amount | NULL converted value; include unavailable count; a group with any missing contributing amount has an unavailable total/average. Claimable/submitted missingness flags are independent, and nonfinite converted values are unavailable. | Avoid underreported partial totals. Currency-separated local results remain possible. |
+| Dates | Last N months are completed calendar months; approval/rejection periods use their event timestamps, other analyses visit_date. This month/YTD include as-of day. | Inclusive start/exclusive end. Naive timestamps treated consistently as source business time; timezone unspecified. Confirm source timezone. |
+| As-of knowledge | Filter versions loaded before next day, then select latest; exclude future visits, ignore future status events. No system clock. SQL CLI without --as-of uses all supplied versions, latest per claim. | Historical snapshot reflects what was ingested, not a complete event-time warehouse. Explicit CLI distinction. |
+| Missing dimensions | LEFT JOIN and Unknown group; country is provider geography, not patient nationality or residence. | Country-specific filters omit unattributable claims. Confirm provider mapping quality. |
+| Similar provider names | Retain distinct provider IDs despite 12 normalised-name candidate groups in this source. | Provider totals may split economic entities. Obtain a verified provider master/crosswalk rather than merging by fuzzy name. |
+| Duplicate bridges/lookups | DISTINCT claim/diagnosis pairs for incidence. Lookup groups by type/value with MIN(descr) deterministic label; numeric provider type codes are normalized before grouping. Drug rows retained as lines. Dimension key duplicates/nulls fail closed rather than multiply money. | Confirm whether repeated drug lines are distinct dispensing events; conflicting labels require stewardship. |
+| Void claims | Exclude voided claims from claim/visit activity and amount reports; provider inventory includes all providers. | Gross submission and historical event reporting may require different policy; model must disclose any override. |
+| Zero months | Return complete requested monthly calendar; zero for no claims, NULL for unavailable monetary amount/rate. | Unknown and zero are separate states. |
+
+These are explicit analytical conventions, not claims that the data owner has approved them. No candidate manual verification is claimed.

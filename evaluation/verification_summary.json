@@ -1,0 +1,94 @@
+{
+  "automated_tests": {
+    "tests": 186,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 186,
+    "summed_test_duration_seconds": 54.585,
+    "groups": {
+      "test_agent": 12,
+      "test_analytics": 16,
+      "test_cli": 14,
+      "test_dates": 18,
+      "test_generalisation": 8,
+      "test_model_config": 10,
+      "test_security": 66,
+      "test_semantic": 42
+    }
+  },
+  "main_evaluation": {
+    "sample_size": 20,
+    "passed": 20,
+    "failed": 0,
+    "not_evaluated": 0,
+    "json_contract_passed": 20,
+    "median_cli_wall_ms": 21609.535,
+    "p95_cli_wall_ms": 23483.999,
+    "latency_scope": "All CLI outcomes, including configuration errors/refusals. P95 is nearest-rank; not live-model latency when credentials unavailable.",
+    "successful_analytical_samples": 19,
+    "retry_requests": 0,
+    "categories": {
+      "public": {
+        "pass": 10,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "paraphrase": {
+        "pass": 7,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "novel": {
+        "pass": 3,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      }
+    }
+  },
+  "modified_evaluation": {
+    "sample_size": 10,
+    "passed": 10,
+    "failed": 0,
+    "not_evaluated": 0,
+    "json_contract_passed": 10,
+    "median_cli_wall_ms": 22050.601,
+    "p95_cli_wall_ms": 24448.663,
+    "latency_scope": "All CLI outcomes, including configuration errors/refusals. P95 is nearest-rank; not live-model latency when credentials unavailable.",
+    "successful_analytical_samples": 9,
+    "retry_requests": 0,
+    "categories": {
+      "public": {
+        "pass": 10,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "paraphrase": {
+        "pass": 0,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "novel": {
+        "pass": 0,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      }
+    }
+  },
+  "versions": {
+    "duckdb": "2.0.1",
+    "sqlglot": "30.38.0",
+    "pydantic": "2.14.4",
+    "langgraph": "1.2.25",
+    "openai": "3.65.0",
+    "pytest": "9.2.0",
+    "reportlab": "5.1.3",
+    "pymupdf": "1.26.7"
+  },
+  "model_configured": true
+}

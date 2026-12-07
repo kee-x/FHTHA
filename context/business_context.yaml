@@ -1,0 +1,88 @@
+version: 1
+tables:
+  claim:
+    grain: One latest known version per claim_id; future visits excluded when as_of is supplied.
+    columns:
+      claim_id: Synthetic claim identifier; also visit proxy.
+      provider_id: Provider foreign key; may lack dimension match.
+      doctor_id: BIGINT parsed safely from source VARCHAR; invalid source values become NULL.
+      visit_date: Service date for activity and ordinary amount reports.
+      approved_on: Approval timestamp effective by as_of, not submission date.
+      rejected_on: Rejection timestamp effective by as_of.
+      voided_on: Void timestamp effective by as_of.
+      loaded_at: Ingestion/version time, not service date.
+      currency_code: Currency of visit; never infer from provider country.
+      currency_rate: Assumed local currency units per SGD; claim-specific stored rate.
+      claim_amt: Local claimable amount; not a verified payment.
+      grand_total: Assumed submitted gross local amount.
+      visit_type: Lookup VISIT_TYPE code.
+      status: Derived voided, rejected, approved or pending, in that precedence order.
+      claim_amount_sgd: claim_amt divided by valid row rate; SGD unchanged; NULL if unavailable.
+      submitted_amount_sgd: grand_total converted under the same rule.
+      amount_unavailable: True when claim_amount_sgd is NULL, including missing amount or FX.
+      submitted_amount_unavailable: True when submitted_amount_sgd is NULL; independent of missing claimable amount.
+  provider:
+    grain: One provider per provider_id, including those with no claims.
+    columns: {provider_id: Identifier, name: Business provider name, type: Numeric PROVIDER_TYPE code, country_code: Provider geography ISO code, region: PROVIDER_REGION code}
+  doctor:
+    grain: One doctor per doctor_id; identifying name excluded.
+    columns: {doctor_id: Identifier, specialty: SPECIALTY lookup code}
+  ref_icd:
+    grain: One reference diagnosis per icd_id; not clinical notes.
+    columns: {icd_id: Identifier, icd_code: Standard diagnosis code, descr: Reference diagnosis label}
+  drug:
+    grain: One reference drug per drug_id.
+    columns: {drug_id: Identifier, name: Reference drug label, type: DRUG_TYPE lookup code}
+  claim_diagnosis:
+    grain: Distinct claim_id/icd_id relationships; restricted text absent.
+    columns: {claim_id: Claim key, icd_id: Diagnosis key}
+  claim_drug:
+    grain: Dispensing line; repeated claim/drug pairs may be distinct lines.
+    columns: {claim_id: Claim key, drug_id: Drug key, qty: Quantity, cost: Local currency line cost}
+  lookup:
+    grain: Deduplicated type/value label; MIN(descr) breaks conflicting label ties.
+    columns: {type: Code family, value: String code, descr: Display label}
+joins:
+  - claim.provider_id = provider.provider_id (many-to-one, LEFT JOIN preserves Unknown)
+  - claim.doctor_id = doctor.doctor_id (many-to-one; logical claim ID is already BIGINT)
+  - claim.claim_id = claim_diagnosis.claim_id (one-to-many; use EXISTS for monetary filters)
+  - claim_diagnosis.icd_id = ref_icd.icd_id (many-to-one; allow Unknown)
+  - claim.claim_id = claim_drug.claim_id (one-to-many)
+  - claim_drug.drug_id = drug.drug_id (many-to-one)
+  - provider.type = TRY_CAST(lookup.value AS BIGINT) AND lookup.type = 'PROVIDER_TYPE'
+  - doctor.specialty = lookup.value AND lookup.type = 'SPECIALTY'
+metrics:
+  claim_volume: COUNT(DISTINCT claim_id) on nonvoided claims unless explicitly asking voids.
+  visit_volume: COUNT(DISTINCT claim_id) proxy on nonvoided claims; no visit ID exists.
+  approved_claim_volume: COUNT(DISTINCT claim_id) WHERE status='approved', period on approved_on.
+  rejected_claim_volume: COUNT(DISTINCT claim_id) WHERE status='rejected', period on rejected_on.
+  submitted_claim_amount: grand_total or submitted_amount_sgd on nonvoided canonical claims; visit_date period. No submission timestamp exists.
+  approved_claim_amount: claim_amount_sgd WHERE status='approved', period on approved_on; not verified paid amount.
+  average_claim_size: AVG(claim_amount_sgd) nonvoided canonical claims by provider country, including Unknown.
+  provider_claim_volume: Distinct canonical nonvoided claim IDs grouped by provider.
+  diagnosis_claim_volume: Distinct canonical nonvoided claim IDs per diagnosis; diagnoses overlap, totals not additive.
+  specialty_claim_volume: Distinct canonical nonvoided claim IDs grouped by doctor's specialty; include Unknown.
+currency:
+  interpretation: Assumed stored local units per SGD; divide, never multiply. No rate constants or external FX.
+  quality: Use CASE WHEN COUNT(*) FILTER(WHERE amount_unavailable)>0 THEN NULL ELSE COALESCE(SUM(claim_amount_sgd),0) END for a complete total. Analogous CASE for averages. Include unavailable_amount_count.
+  submitted_quality: For grand_total/submitted_amount_sgd use submitted_amount_unavailable instead of amount_unavailable. Missing submitted and claimable amounts are independent. Nonfinite conversion results are unavailable.
+  comparisons: Comparable SGD for cross-country/provider rankings. If any candidate has unavailable amount, a reliable global monetary ranking cannot be asserted; disclose missing values, never replace with zero.
+  rounding: Round after aggregation to 2 decimals, not per row. Exact historical market FX unverified.
+dates:
+  boundaries: Inclusive start and exclusive end. Use supplied Python date context only, never system clock.
+  defaults: Unqualified all-time questions use data known through as_of; approvals use approved_on, rejections rejected_on; all other activity visit_date.
+  months: Zero-fill every requested month. Use a VALUES CTE of provided month starts, LEFT JOIN aggregates; do not use table functions.
+privacy:
+  restricted: Clinical free text, doctor names and patient identifying information are unavailable. Refuse such requests; offer aggregated diagnosis counts.
+  prompts: Schema and static semantics only; never database rows or restricted content.
+aggregation:
+  - Monetary aggregates must stay at canonical claim grain. Never SUM(DISTINCT amount).
+  - Use EXISTS or preaggregated claim-level subqueries for diagnosis/drug filters, never multiply claims across bridges.
+  - Provider counts start from provider, not claim; include inactive providers.
+  - LEFT JOIN unknown dimensions. Country means provider geography, not patient country.
+  - Stable ranks order by metric descending then stable ID/code ascending; include ties only if requested.
+limitations:
+  - No separate payment, patient, visit or submission identifiers.
+  - Missing provider/doctor/ICD dimensions and invalid source doctor IDs.
+  - Conflicting status timestamps, anomalous future visits and event dates before service.
+  - Snapshot version semantics and financial/FX meanings require data owner confirmation.

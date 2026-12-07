@@ -1,0 +1,257 @@
+{
+  "as_of": "2026-11-30",
+  "model_configured": true,
+  "model": "claims-qwen8b",
+  "provider_base_url": "http://127.0.0.1:11434/v1",
+  "mode": "live",
+  "cases": [
+    {
+      "id": "Q2",
+      "category": "public",
+      "question": "What is the total approved claim amount in SGD for the last 12 months, by month?",
+      "reference": "Q2",
+      "agent": {
+        "answer": "| month | approved claim amount sgd | approved claim count |\n| --- | --- | --- |\n| 2025-11-01 | 1,691,878.13 | 20,548 |\n| 2025-12-01 | 1,563,492.06 | 18,998 |\n| 2026-01-01 | 1,430,385.20 | 17,372 |\n| 2026-02-01 | 1,294,365.32 | 15,747 |\n| 2026-03-01 | 1,174,828.81 | 14,331 |\n| 2026-04-01 | 1,049,307.33 | 12,775 |\n| 2026-05-01 | 919,701.54 | 11,191 |\n| 2026-06-01 | 787,645.96 | 9,535 |\n| 2026-07-01 | 658,106.09 | 7,934 |\n| 2026-08-01 | 519,318.76 | 6,257 |\n| 2026-09-01 | 383,215.80 | 4,607 |\n| 2026-10-01 | 255,237.79 | 3,029 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")) SELECT \"m\".\"month\" AS \"month\", COALESCE(SUM(CASE WHEN \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= \"m\".\"month\" THEN \"c\".\"claim_amount_sgd\" END), 0) AS \"approved_claim_amount_sgd\", COUNT(DISTINCT CASE WHEN \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= \"m\".\"month\" THEN \"c\".\"claim_id\" END) AS \"approved_claim_count\" FROM \"months\" AS \"m\" LEFT JOIN \"claim\" AS \"c\" ON \"c\".\"visit_date\" >= \"m\".\"month\" AND \"c\".\"visit_date\" < CAST('2026-12-01' AS DATE) AND \"c\".\"status\" = 'approved' GROUP BY \"m\".\"month\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "month",
+            "approved_claim_amount_sgd",
+            "approved_claim_count"
+          ],
+          "rows": [
+            [
+              "2025-11-01",
+              1691878.1336134903,
+              20548
+            ],
+            [
+              "2025-12-01",
+              1563492.0562978885,
+              18998
+            ],
+            [
+              "2026-01-01",
+              1430385.1959315122,
+              17372
+            ],
+            [
+              "2026-02-01",
+              1294365.3200039775,
+              15747
+            ],
+            [
+              "2026-03-01",
+              1174828.8138356737,
+              14331
+            ],
+            [
+              "2026-04-01",
+              1049307.32731209,
+              12775
+            ],
+            [
+              "2026-05-01",
+              919701.5356025776,
+              11191
+            ],
+            [
+              "2026-06-01",
+              787645.9573750717,
+              9535
+            ],
+            [
+              "2026-07-01",
+              658106.0870143599,
+              7934
+            ],
+            [
+              "2026-08-01",
+              519318.7646363381,
+              6257
+            ],
+            [
+              "2026-09-01",
+              383215.8008295387,
+              4607
+            ],
+            [
+              "2026-10-01",
+              255237.79066595496,
+              3029
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 95.59,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 1282.448,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 62715.043,
+            "outcome": "planned"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 288.251,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 66954.98,
+        "sql_execution_time_ms": 143.178,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "a24e648bfc4848d3"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")) SELECT \"m\".\"month\" AS \"month\", COALESCE(SUM(CASE WHEN \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= \"m\".\"month\" THEN \"c\".\"claim_amount_sgd\" END), 0) AS \"approved_claim_amount_sgd\", COUNT(DISTINCT CASE WHEN \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= \"m\".\"month\" THEN \"c\".\"claim_id\" END) AS \"approved_claim_count\" FROM \"months\" AS \"m\" LEFT JOIN \"claim\" AS \"c\" ON \"c\".\"visit_date\" >= \"m\".\"month\" AND \"c\".\"visit_date\" < CAST('2026-12-01' AS DATE) AND \"c\".\"status\" = 'approved' GROUP BY \"m\".\"month\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 67316.279,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "month",
+          "approved_amount_sgd",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            "2025-11-01",
+            134024.6,
+            0
+          ],
+          [
+            "2025-12-01",
+            130853.92,
+            0
+          ],
+          [
+            "2026-01-01",
+            134711.51,
+            0
+          ],
+          [
+            "2026-02-01",
+            122765.58,
+            0
+          ],
+          [
+            "2026-03-01",
+            128171.48,
+            0
+          ],
+          [
+            "2026-04-01",
+            125226.72,
+            0
+          ],
+          [
+            "2026-05-01",
+            131885.4,
+            0
+          ],
+          [
+            "2026-06-01",
+            130819.29,
+            0
+          ],
+          [
+            "2026-07-01",
+            136817.19,
+            0
+          ],
+          [
+            "2026-08-01",
+            136772.63,
+            0
+          ],
+          [
+            "2026-09-01",
+            129430.16,
+            0
+          ],
+          [
+            "2026-10-01",
+            136269.36,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"a\" AS (SELECT DATE_TRUNC('MONTH', \"claim\".\"approved_on\") AS \"month\", COUNT(*) FILTER(WHERE \"claim\".\"amount_unavailable\") AS \"unavailable_amount_count\", CASE WHEN COUNT(*) FILTER(WHERE \"claim\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(SUM(\"claim\".\"claim_amount_sgd\"), 2) END AS \"approved_amount_sgd\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'approved' AND \"claim\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"claim\".\"approved_on\" < CAST('2026-11-01' AS DATE) GROUP BY DATE_TRUNC('MONTH', \"claim\".\"approved_on\")) SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"approved_amount_sgd\" END AS \"approved_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"a\" AS \"a\" ON \"m\".\"month\" = \"a\".\"month\" ORDER BY \"m\".\"month\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 109.048
+      },
+      "values_match": false,
+      "outcome": "fail"
+    }
+  ],
+  "summary": {
+    "sample_size": 1,
+    "passed": 0,
+    "failed": 1,
+    "not_evaluated": 0,
+    "json_contract_passed": 1,
+    "median_cli_wall_ms": 67316.279,
+    "p95_cli_wall_ms": 67316.279,
+    "latency_scope": "All CLI outcomes, including configuration errors/refusals. P95 is nearest-rank; not live-model latency when credentials unavailable.",
+    "successful_analytical_samples": 1,
+    "retry_requests": 0,
+    "categories": {
+      "public": {
+        "pass": 0,
+        "fail": 1,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "paraphrase": {
+        "pass": 0,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "novel": {
+        "pass": 0,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      }
+    }
+  }
+}

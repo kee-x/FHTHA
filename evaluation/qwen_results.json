@@ -1,0 +1,3191 @@
+{
+  "as_of": "2026-11-30",
+  "model_configured": true,
+  "model": "claims-qwen8b",
+  "provider_base_url": "http://127.0.0.1:11434/v1",
+  "mode": "live",
+  "cases": [
+    {
+      "id": "Q1",
+      "category": "public",
+      "question": "How many approved claims were there last month?",
+      "reference": "Q1",
+      "agent": {
+        "answer": "claims: 1,600.\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2026-10-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\") SELECT \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "scalar",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "claims"
+          ],
+          "rows": [
+            [
+              1600
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 52.022,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 496.213,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 17309.015,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.217,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 122.153,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 19045.389,
+        "sql_execution_time_ms": 53.052,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "876be1eb4f414fd4"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2026-10-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\") SELECT \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 19251.392,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "approved_claims"
+        ],
+        "rows": [
+          [
+            1600
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COUNT(DISTINCT \"claim\".\"claim_id\") AS \"approved_claims\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'approved' AND \"claim\".\"approved_on\" >= CAST('2026-10-01' AS DATE) AND \"claim\".\"approved_on\" < CAST('2026-11-01' AS DATE)) AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 53.396
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q2",
+      "category": "public",
+      "question": "What is the total approved claim amount in SGD for the last 12 months, by month?",
+      "reference": "Q2",
+      "agent": {
+        "answer": "| month | claim amount sgd | unavailable amount count |\n| --- | --- | --- |\n| 2025-11-01 | 134,024.60 | 0 |\n| 2025-12-01 | 130,853.92 | 0 |\n| 2026-01-01 | 134,711.51 | 0 |\n| 2026-02-01 | 122,765.58 | 0 |\n| 2026-03-01 | 128,171.48 | 0 |\n| 2026-04-01 | 125,226.72 | 0 |\n| 2026-05-01 | 131,885.40 | 0 |\n| 2026-06-01 | 130,819.29 | 0 |\n| 2026-07-01 | 136,817.19 | 0 |\n| 2026-08-01 | 136,772.63 | 0 |\n| 2026-09-01 | 129,430.16 | 0 |\n| 2026-10-01 | 136,269.36 | 0 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"approved_on\") AS DATE) AS \"month\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\") SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"filled\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"filled\" AS \"filled\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "month",
+            "claim_amount_sgd",
+            "unavailable_amount_count"
+          ],
+          "rows": [
+            [
+              "2025-11-01",
+              134024.6,
+              0
+            ],
+            [
+              "2025-12-01",
+              130853.92,
+              0
+            ],
+            [
+              "2026-01-01",
+              134711.51,
+              0
+            ],
+            [
+              "2026-02-01",
+              122765.58,
+              0
+            ],
+            [
+              "2026-03-01",
+              128171.48,
+              0
+            ],
+            [
+              "2026-04-01",
+              125226.72,
+              0
+            ],
+            [
+              "2026-05-01",
+              131885.4,
+              0
+            ],
+            [
+              "2026-06-01",
+              130819.29,
+              0
+            ],
+            [
+              "2026-07-01",
+              136817.19,
+              0
+            ],
+            [
+              "2026-08-01",
+              136772.63,
+              0
+            ],
+            [
+              "2026-09-01",
+              129430.16,
+              0
+            ],
+            [
+              "2026-10-01",
+              136269.36,
+              0
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 66.16,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 572.367,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19335.497,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.194,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 136.631,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21179.161,
+        "sql_execution_time_ms": 61.437,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "e876d7d9c600e945"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"approved_on\") AS DATE) AS \"month\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\") SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"filled\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"filled\" AS \"filled\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21376.68,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "month",
+          "approved_amount_sgd",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            "2025-11-01",
+            134024.6,
+            0
+          ],
+          [
+            "2025-12-01",
+            130853.92,
+            0
+          ],
+          [
+            "2026-01-01",
+            134711.51,
+            0
+          ],
+          [
+            "2026-02-01",
+            122765.58,
+            0
+          ],
+          [
+            "2026-03-01",
+            128171.48,
+            0
+          ],
+          [
+            "2026-04-01",
+            125226.72,
+            0
+          ],
+          [
+            "2026-05-01",
+            131885.4,
+            0
+          ],
+          [
+            "2026-06-01",
+            130819.29,
+            0
+          ],
+          [
+            "2026-07-01",
+            136817.19,
+            0
+          ],
+          [
+            "2026-08-01",
+            136772.63,
+            0
+          ],
+          [
+            "2026-09-01",
+            129430.16,
+            0
+          ],
+          [
+            "2026-10-01",
+            136269.36,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"a\" AS (SELECT DATE_TRUNC('MONTH', \"claim\".\"approved_on\") AS \"month\", COUNT(*) FILTER(WHERE \"claim\".\"amount_unavailable\") AS \"unavailable_amount_count\", CASE WHEN COUNT(*) FILTER(WHERE \"claim\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(SUM(\"claim\".\"claim_amount_sgd\"), 2) END AS \"approved_amount_sgd\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'approved' AND \"claim\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"claim\".\"approved_on\" < CAST('2026-11-01' AS DATE) GROUP BY DATE_TRUNC('MONTH', \"claim\".\"approved_on\")) SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"approved_amount_sgd\" END AS \"approved_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"a\" AS \"a\" ON \"m\".\"month\" = \"a\".\"month\" ORDER BY \"m\".\"month\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 58.017
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q3",
+      "category": "public",
+      "question": "What is the average claim size by country?",
+      "reference": "Q3",
+      "agent": {
+        "answer": "| country | average claim sgd | unavailable amount count |\n| --- | --- | --- |\n| ID | 82.66 | 0 |\n| MY | 82.72 | 0 |\n| SG | 82.60 | 0 |\n| Unknown | 82.45 | 0 |\n| VN | 84.43 | 0 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"country\" AS \"country\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE ROUND(AVG(\"base\".\"_amount\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"country\") SELECT \"agg\".\"country\" AS \"country\", \"agg\".\"average_claim_sgd\" AS \"average_claim_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"agg\" AS \"agg\" ORDER BY \"country\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "country",
+            "average_claim_sgd",
+            "unavailable_amount_count"
+          ],
+          "rows": [
+            [
+              "ID",
+              82.66,
+              0
+            ],
+            [
+              "MY",
+              82.72,
+              0
+            ],
+            [
+              "SG",
+              82.6,
+              0
+            ],
+            [
+              "Unknown",
+              82.45,
+              0
+            ],
+            [
+              "VN",
+              84.43,
+              0
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 672.83,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 1817.736,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18227.501,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.198,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 169.356,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 22012.119,
+        "sql_execution_time_ms": 84.021,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "1b7c33e58cd92bcd"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"country\" AS \"country\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE ROUND(AVG(\"base\".\"_amount\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"country\") SELECT \"agg\".\"country\" AS \"country\", \"agg\".\"average_claim_sgd\" AS \"average_claim_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"agg\" AS \"agg\" ORDER BY \"country\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 22223.207,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "country",
+          "average_claim_sgd",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            "ID",
+            82.66,
+            0
+          ],
+          [
+            "MY",
+            82.72,
+            0
+          ],
+          [
+            "SG",
+            82.6,
+            0
+          ],
+          [
+            "Unknown",
+            82.45,
+            0
+          ],
+          [
+            "VN",
+            84.43,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\", CASE WHEN COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(AVG(\"c\".\"claim_amount_sgd\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") AS \"unavailable_amount_count\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"p\".\"country_code\", 'Unknown') ORDER BY \"country\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 58.488
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q4",
+      "category": "public",
+      "question": "Who are the top 10 providers by claim amount?",
+      "reference": "Q4",
+      "agent": {
+        "answer": "| provider id | provider | claim amount sgd | unavailable amount count | ranking available |\n| --- | --- | --- | --- | --- |\n| 1 | Harbour Family Clinic 1 | 237,626.42 | 0 | Yes |\n| 2 | Southbay Hospital 2 | 132,017.93 | 0 | Yes |\n| 401 | harbour family clinic 1. | 118,542.14 | 0 | Yes |\n| 3 | Central Medical 3 | 92,873.39 | 0 | Yes |\n| 4 | Riverside Hospital 4 | 69,214.65 | 0 | Yes |\n| 5 | Cedar Clinic 5 | 65,832.81 | 0 | Yes |\n| 402 | southbay hospital 2. | 65,805.54 | 0 | Yes |\n| 6 | Lakeside Family Clinic 6 | 53,006.97 | 0 | Yes |\n| 7 | Parkway Clinic 7 | 46,005.86 | 0 | Yes |\n| 403 | central medical 3. | 43,729.85 | 0 | Yes |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"provider_id\" AS \"provider_id\", \"p\".\"name\" AS \"provider\" FROM \"provider\" AS \"p\" LEFT JOIN \"claim\" AS \"c\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" AND \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"provider_id\" AS \"provider_id\", \"base\".\"provider\" AS \"provider\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"provider_id\", \"base\".\"provider\"), \"ranked\" AS (SELECT \"agg\".\"provider_id\" AS \"provider_id\", \"agg\".\"provider\" AS \"provider\", \"agg\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", (MAX(\"agg\".\"unavailable_amount_count\") OVER () = 0) AS \"ranking_available\", ROW_NUMBER() OVER (ORDER BY \"agg\".\"claim_amount_sgd\" DESC, \"agg\".\"provider_id\", \"agg\".\"provider\") AS \"rank_position\" FROM \"agg\" AS \"agg\") SELECT \"ranked\".\"provider_id\" AS \"provider_id\", \"ranked\".\"provider\" AS \"provider\", \"ranked\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"ranked\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", \"ranked\".\"ranking_available\" AS \"ranking_available\" FROM \"ranked\" AS \"ranked\" WHERE \"ranked\".\"ranking_available\" = FALSE OR \"ranked\".\"rank_position\" <= 10 ORDER BY \"claim_amount_sgd\" DESC, \"provider_id\", \"provider\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "provider_id",
+            "provider",
+            "claim_amount_sgd",
+            "unavailable_amount_count",
+            "ranking_available"
+          ],
+          "rows": [
+            [
+              1,
+              "Harbour Family Clinic 1",
+              237626.42,
+              0,
+              true
+            ],
+            [
+              2,
+              "Southbay Hospital 2",
+              132017.93,
+              0,
+              true
+            ],
+            [
+              401,
+              "harbour family clinic 1.",
+              118542.14,
+              0,
+              true
+            ],
+            [
+              3,
+              "Central Medical 3",
+              92873.39,
+              0,
+              true
+            ],
+            [
+              4,
+              "Riverside Hospital 4",
+              69214.65,
+              0,
+              true
+            ],
+            [
+              5,
+              "Cedar Clinic 5",
+              65832.81,
+              0,
+              true
+            ],
+            [
+              402,
+              "southbay hospital 2.",
+              65805.54,
+              0,
+              true
+            ],
+            [
+              6,
+              "Lakeside Family Clinic 6",
+              53006.97,
+              0,
+              true
+            ],
+            [
+              7,
+              "Parkway Clinic 7",
+              46005.86,
+              0,
+              true
+            ],
+            [
+              403,
+              "central medical 3.",
+              43729.85,
+              0,
+              true
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 67.604,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 631.614,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19773.906,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.199,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 147.76,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21711.576,
+        "sql_execution_time_ms": 74.694,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "b243cd783dfa9aef"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"provider_id\" AS \"provider_id\", \"p\".\"name\" AS \"provider\" FROM \"provider\" AS \"p\" LEFT JOIN \"claim\" AS \"c\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" AND \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"provider_id\" AS \"provider_id\", \"base\".\"provider\" AS \"provider\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"provider_id\", \"base\".\"provider\"), \"ranked\" AS (SELECT \"agg\".\"provider_id\" AS \"provider_id\", \"agg\".\"provider\" AS \"provider\", \"agg\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", (MAX(\"agg\".\"unavailable_amount_count\") OVER () = 0) AS \"ranking_available\", ROW_NUMBER() OVER (ORDER BY \"agg\".\"claim_amount_sgd\" DESC, \"agg\".\"provider_id\", \"agg\".\"provider\") AS \"rank_position\" FROM \"agg\" AS \"agg\") SELECT \"ranked\".\"provider_id\" AS \"provider_id\", \"ranked\".\"provider\" AS \"provider\", \"ranked\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"ranked\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", \"ranked\".\"ranking_available\" AS \"ranking_available\" FROM \"ranked\" AS \"ranked\" WHERE \"ranked\".\"ranking_available\" = FALSE OR \"ranked\".\"rank_position\" <= 10 ORDER BY \"claim_amount_sgd\" DESC, \"provider_id\", \"provider\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21909.961,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "provider_id",
+          "provider",
+          "claim_amount_sgd",
+          "unavailable_amount_count",
+          "ranking_available"
+        ],
+        "rows": [
+          [
+            1,
+            "Harbour Family Clinic 1",
+            237626.42,
+            0,
+            true
+          ],
+          [
+            2,
+            "Southbay Hospital 2",
+            132017.93,
+            0,
+            true
+          ],
+          [
+            401,
+            "harbour family clinic 1.",
+            118542.14,
+            0,
+            true
+          ],
+          [
+            3,
+            "Central Medical 3",
+            92873.39,
+            0,
+            true
+          ],
+          [
+            4,
+            "Riverside Hospital 4",
+            69214.65,
+            0,
+            true
+          ],
+          [
+            5,
+            "Cedar Clinic 5",
+            65832.81,
+            0,
+            true
+          ],
+          [
+            402,
+            "southbay hospital 2.",
+            65805.54,
+            0,
+            true
+          ],
+          [
+            6,
+            "Lakeside Family Clinic 6",
+            53006.97,
+            0,
+            true
+          ],
+          [
+            7,
+            "Parkway Clinic 7",
+            46005.86,
+            0,
+            true
+          ],
+          [
+            403,
+            "central medical 3.",
+            43729.85,
+            0,
+            true
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"a\" AS (SELECT \"p\".\"provider_id\" AS \"provider_id\", \"p\".\"name\" AS \"provider\", CASE WHEN COUNT(\"c\".\"claim_id\") FILTER(WHERE \"c\".\"amount_unavailable\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"c\".\"claim_amount_sgd\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(\"c\".\"claim_id\") FILTER(WHERE \"c\".\"amount_unavailable\") AS \"unavailable_amount_count\" FROM \"provider\" AS \"p\" LEFT JOIN \"claim\" AS \"c\" ON \"p\".\"provider_id\" = \"c\".\"provider_id\" AND \"c\".\"status\" <> 'voided' GROUP BY \"p\".\"provider_id\", \"p\".\"name\"), \"ranked\" AS (SELECT \"a\".\"provider_id\" AS \"provider_id\", \"a\".\"provider\" AS \"provider\", \"a\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"a\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", ROW_NUMBER() OVER (ORDER BY \"a\".\"claim_amount_sgd\" DESC, \"a\".\"provider_id\") AS \"rank_position\" FROM \"a\" AS \"a\") SELECT \"ranked\".\"provider_id\" AS \"provider_id\", \"ranked\".\"provider\" AS \"provider\", \"ranked\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"ranked\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", NOT EXISTS(SELECT 1 AS \"1\" FROM \"a\" AS \"a\" WHERE \"a\".\"unavailable_amount_count\" > 0) AS \"ranking_available\" FROM \"ranked\" AS \"ranked\" WHERE \"ranked\".\"rank_position\" <= 10 OR EXISTS(SELECT 1 AS \"1\" FROM \"a\" AS \"a\" WHERE \"a\".\"unavailable_amount_count\" > 0) ORDER BY \"claim_amount_sgd\" DESC, \"provider_id\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 57.075
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q5",
+      "category": "public",
+      "question": "How many providers do we have by type?",
+      "reference": "Q5",
+      "agent": {
+        "answer": "| type code | provider type | providers |\n| --- | --- | --- |\n| 1 | GP | 249 |\n| 2 | Specialist | 85 |\n| 101 | Dental | 45 |\n| 201 | Hospital | 33 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT NULL AS \"_claim_id\", \"p\".\"provider_id\" AS \"_provider_id\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\" FROM \"provider\" AS \"p\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\"), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", COUNT(DISTINCT \"base\".\"_provider_id\") AS \"providers\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"providers\" AS \"providers\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "type_code",
+            "provider_type",
+            "providers"
+          ],
+          "rows": [
+            [
+              1,
+              "GP",
+              249
+            ],
+            [
+              2,
+              "Specialist",
+              85
+            ],
+            [
+              101,
+              "Dental",
+              45
+            ],
+            [
+              201,
+              "Hospital",
+              33
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 63.666,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 574.375,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18656.435,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 1.347,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 150.595,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 20561.492,
+        "sql_execution_time_ms": 5.908,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "5d3fece836e7d521"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT NULL AS \"_claim_id\", \"p\".\"provider_id\" AS \"_provider_id\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\" FROM \"provider\" AS \"p\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\"), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", COUNT(DISTINCT \"base\".\"_provider_id\") AS \"providers\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"providers\" AS \"providers\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 20766.569,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "type_code",
+          "provider_type",
+          "providers"
+        ],
+        "rows": [
+          [
+            1,
+            "GP",
+            249
+          ],
+          [
+            2,
+            "Specialist",
+            85
+          ],
+          [
+            101,
+            "Dental",
+            45
+          ],
+          [
+            201,
+            "Hospital",
+            33
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT \"p\".\"type\" AS \"type_code\", COALESCE(\"l\".\"descr\", 'Unknown') AS \"provider_type\", COUNT(DISTINCT \"p\".\"provider_id\") AS \"providers\" FROM \"provider\" AS \"p\" LEFT JOIN \"lookup\" AS \"l\" ON \"l\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"l\".\"value\" AS BIGINT) = \"p\".\"type\" GROUP BY \"p\".\"type\", \"l\".\"descr\" ORDER BY \"type_code\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 4.619
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q6",
+      "category": "public",
+      "question": "What are the top 10 diagnoses by number of claims?",
+      "reference": "Q6",
+      "agent": {
+        "answer": "| diagnosis code | diagnosis | claims |\n| --- | --- | --- |\n| X001 | Acute upper respiratory infection - variant 1 | 6,255 |\n| X002 | Essential hypertension - variant 1 | 3,961 |\n| X003 | Type 2 diabetes - variant 1 | 2,918 |\n| X004 | Acute gastroenteritis - variant 1 | 2,516 |\n| X005 | Low back pain - variant 1 | 1,975 |\n| X006 | Allergic rhinitis - variant 1 | 1,792 |\n| X007 | Migraine - variant 1 | 1,641 |\n| X008 | Urinary tract infection - variant 1 | 1,508 |\n| X009 | Dermatitis - variant 1 | 1,337 |\n| X010 | Asthma - variant 1 | 1,277 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"i\".\"icd_code\", 'Unknown') AS \"diagnosis_code\", COALESCE(\"i\".\"descr\", 'Unknown') AS \"diagnosis\" FROM \"claim\" AS \"c\" JOIN \"claim_diagnosis\" AS \"cd\" ON \"cd\".\"claim_id\" = \"c\".\"claim_id\" LEFT JOIN \"ref_icd\" AS \"i\" ON \"i\".\"icd_id\" = \"cd\".\"icd_id\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"diagnosis_code\" AS \"diagnosis_code\", \"base\".\"diagnosis\" AS \"diagnosis\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"diagnosis_code\", \"base\".\"diagnosis\") SELECT \"agg\".\"diagnosis_code\" AS \"diagnosis_code\", \"agg\".\"diagnosis\" AS \"diagnosis\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"claims\" DESC, \"diagnosis_code\", \"diagnosis\" LIMIT 10) AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "diagnosis_code",
+            "diagnosis",
+            "claims"
+          ],
+          "rows": [
+            [
+              "X001",
+              "Acute upper respiratory infection - variant 1",
+              6255
+            ],
+            [
+              "X002",
+              "Essential hypertension - variant 1",
+              3961
+            ],
+            [
+              "X003",
+              "Type 2 diabetes - variant 1",
+              2918
+            ],
+            [
+              "X004",
+              "Acute gastroenteritis - variant 1",
+              2516
+            ],
+            [
+              "X005",
+              "Low back pain - variant 1",
+              1975
+            ],
+            [
+              "X006",
+              "Allergic rhinitis - variant 1",
+              1792
+            ],
+            [
+              "X007",
+              "Migraine - variant 1",
+              1641
+            ],
+            [
+              "X008",
+              "Urinary tract infection - variant 1",
+              1508
+            ],
+            [
+              "X009",
+              "Dermatitis - variant 1",
+              1337
+            ],
+            [
+              "X010",
+              "Asthma - variant 1",
+              1277
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 61.663,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 557.097,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18059.649,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.221,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 176.832,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 19983.502,
+        "sql_execution_time_ms": 93.823,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "74c7071f515530ea"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"i\".\"icd_code\", 'Unknown') AS \"diagnosis_code\", COALESCE(\"i\".\"descr\", 'Unknown') AS \"diagnosis\" FROM \"claim\" AS \"c\" JOIN \"claim_diagnosis\" AS \"cd\" ON \"cd\".\"claim_id\" = \"c\".\"claim_id\" LEFT JOIN \"ref_icd\" AS \"i\" ON \"i\".\"icd_id\" = \"cd\".\"icd_id\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"diagnosis_code\" AS \"diagnosis_code\", \"base\".\"diagnosis\" AS \"diagnosis\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"diagnosis_code\", \"base\".\"diagnosis\") SELECT \"agg\".\"diagnosis_code\" AS \"diagnosis_code\", \"agg\".\"diagnosis\" AS \"diagnosis\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"claims\" DESC, \"diagnosis_code\", \"diagnosis\" LIMIT 10) AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 20183.095,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "diagnosis_code",
+          "diagnosis",
+          "claims"
+        ],
+        "rows": [
+          [
+            "X001",
+            "Acute upper respiratory infection - variant 1",
+            6255
+          ],
+          [
+            "X002",
+            "Essential hypertension - variant 1",
+            3961
+          ],
+          [
+            "X003",
+            "Type 2 diabetes - variant 1",
+            2918
+          ],
+          [
+            "X004",
+            "Acute gastroenteritis - variant 1",
+            2516
+          ],
+          [
+            "X005",
+            "Low back pain - variant 1",
+            1975
+          ],
+          [
+            "X006",
+            "Allergic rhinitis - variant 1",
+            1792
+          ],
+          [
+            "X007",
+            "Migraine - variant 1",
+            1641
+          ],
+          [
+            "X008",
+            "Urinary tract infection - variant 1",
+            1508
+          ],
+          [
+            "X009",
+            "Dermatitis - variant 1",
+            1337
+          ],
+          [
+            "X010",
+            "Asthma - variant 1",
+            1277
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"i\".\"icd_code\", 'Unknown') AS \"diagnosis_code\", COALESCE(\"i\".\"descr\", 'Unknown') AS \"diagnosis\", COUNT(DISTINCT \"c\".\"claim_id\") AS \"claims\" FROM \"claim\" AS \"c\" JOIN \"claim_diagnosis\" AS \"cd\" ON \"c\".\"claim_id\" = \"cd\".\"claim_id\" LEFT JOIN \"ref_icd\" AS \"i\" ON \"cd\".\"icd_id\" = \"i\".\"icd_id\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"i\".\"icd_code\", 'Unknown'), COALESCE(\"i\".\"descr\", 'Unknown') ORDER BY \"claims\" DESC, \"diagnosis_code\" LIMIT 10) AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 67.321
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q7",
+      "category": "public",
+      "question": "Which specialty has the highest claim volume?",
+      "reference": "Q7",
+      "agent": {
+        "answer": "| specialty | claims |\n| --- | --- |\n| General Practice | 20,789 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"sp\".\"descr\", 'Unknown') AS \"specialty\" FROM \"claim\" AS \"c\" LEFT JOIN \"doctor\" AS \"d\" ON \"d\".\"doctor_id\" = \"c\".\"doctor_id\" LEFT JOIN \"lookup\" AS \"sp\" ON \"sp\".\"type\" = 'SPECIALTY' AND \"sp\".\"value\" = \"d\".\"specialty\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"specialty\" AS \"specialty\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"specialty\") SELECT \"agg\".\"specialty\" AS \"specialty\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"claims\" DESC, \"specialty\" LIMIT 1) AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "specialty",
+            "claims"
+          ],
+          "rows": [
+            [
+              "General Practice",
+              20789
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 60.343,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 707.448,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 21166.545,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.216,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 172.327,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 23279.35,
+        "sql_execution_time_ms": 91.693,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "3097a5b61d392181"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"sp\".\"descr\", 'Unknown') AS \"specialty\" FROM \"claim\" AS \"c\" LEFT JOIN \"doctor\" AS \"d\" ON \"d\".\"doctor_id\" = \"c\".\"doctor_id\" LEFT JOIN \"lookup\" AS \"sp\" ON \"sp\".\"type\" = 'SPECIALTY' AND \"sp\".\"value\" = \"d\".\"specialty\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"specialty\" AS \"specialty\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"specialty\") SELECT \"agg\".\"specialty\" AS \"specialty\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"claims\" DESC, \"specialty\" LIMIT 1) AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 23483.999,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "specialty",
+          "claims"
+        ],
+        "rows": [
+          [
+            "General Practice",
+            20789
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"l\".\"descr\", 'Unknown') AS \"specialty\", COUNT(DISTINCT \"c\".\"claim_id\") AS \"claims\" FROM \"claim\" AS \"c\" LEFT JOIN \"doctor\" AS \"d\" ON \"c\".\"doctor_id\" = \"d\".\"doctor_id\" LEFT JOIN \"lookup\" AS \"l\" ON \"l\".\"type\" = 'SPECIALTY' AND \"l\".\"value\" = \"d\".\"specialty\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"l\".\"descr\", 'Unknown') ORDER BY \"claims\" DESC, \"specialty\" LIMIT 1) AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 58.581
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q8",
+      "category": "public",
+      "question": "Compare Singapore and Malaysia on claim amount and visit volume, monthly, last 6 months.",
+      "reference": "Q8",
+      "agent": {
+        "answer": "| month | country | claims | claim amount sgd | unavailable amount count |\n| --- | --- | --- | --- | --- |\n| 2026-05-01 | MY | 363 | 26,748.89 | 0 |\n| 2026-05-01 | SG | 623 | 51,228.81 | 0 |\n| 2026-06-01 | MY | 382 | 31,261.22 | 0 |\n| 2026-06-01 | SG | 588 | 46,272.76 | 0 |\n| 2026-07-01 | MY | 430 | 36,546.66 | 0 |\n| 2026-07-01 | SG | 584 | 50,856.95 | 0 |\n| 2026-08-01 | MY | 382 | 30,845.30 | 0 |\n| 2026-08-01 | SG | 579 | 51,062.99 | 0 |\n| 2026-09-01 | MY | 364 | 28,029.24 | 0 |\n| 2026-09-01 | SG | 584 | 48,913.16 | 0 |\n| 2026-10-01 | MY | 382 | 33,230.15 | 0 |\n| 2026-10-01 | SG | 531 | 42,505.94 | 0 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"visit_date\") AS DATE) AS \"month\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' AND \"c\".\"visit_date\" >= CAST('2026-05-01' AS DATE) AND \"c\".\"visit_date\" < CAST('2026-11-01' AS DATE) AND \"p\".\"country_code\" IN ('SG', 'MY')), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", \"base\".\"country\" AS \"country\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\", \"base\".\"country\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"groups\" AS (SELECT \"_values\".\"_col_0\" AS \"country\" FROM (VALUES ('SG'), ('MY')) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", \"g\".\"country\" AS \"country\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claims\" END AS \"claims\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" CROSS JOIN \"groups\" AS \"g\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\" AND (\"a\".\"country\" = \"g\".\"country\" OR (\"a\".\"country\" IS NULL AND \"g\".\"country\" IS NULL))) SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"country\" AS \"country\", \"filled\".\"claims\" AS \"claims\", \"filled\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"filled\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"filled\" AS \"filled\" ORDER BY \"month\", \"country\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "month",
+            "country",
+            "claims",
+            "claim_amount_sgd",
+            "unavailable_amount_count"
+          ],
+          "rows": [
+            [
+              "2026-05-01",
+              "MY",
+              363,
+              26748.89,
+              0
+            ],
+            [
+              "2026-05-01",
+              "SG",
+              623,
+              51228.81,
+              0
+            ],
+            [
+              "2026-06-01",
+              "MY",
+              382,
+              31261.22,
+              0
+            ],
+            [
+              "2026-06-01",
+              "SG",
+              588,
+              46272.76,
+              0
+            ],
+            [
+              "2026-07-01",
+              "MY",
+              430,
+              36546.66,
+              0
+            ],
+            [
+              "2026-07-01",
+              "SG",
+              584,
+              50856.95,
+              0
+            ],
+            [
+              "2026-08-01",
+              "MY",
+              382,
+              30845.3,
+              0
+            ],
+            [
+              "2026-08-01",
+              "SG",
+              579,
+              51062.99,
+              0
+            ],
+            [
+              "2026-09-01",
+              "MY",
+              364,
+              28029.24,
+              0
+            ],
+            [
+              "2026-09-01",
+              "SG",
+              584,
+              48913.16,
+              0
+            ],
+            [
+              "2026-10-01",
+              "MY",
+              382,
+              33230.15,
+              0
+            ],
+            [
+              "2026-10-01",
+              "SG",
+              531,
+              42505.94,
+              0
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 67.269,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 585.236,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 21778.609,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.267,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 158.682,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 23652.066,
+        "sql_execution_time_ms": 75.199,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "51bd88505ddfbc48"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"visit_date\") AS DATE) AS \"month\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' AND \"c\".\"visit_date\" >= CAST('2026-05-01' AS DATE) AND \"c\".\"visit_date\" < CAST('2026-11-01' AS DATE) AND \"p\".\"country_code\" IN ('SG', 'MY')), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", \"base\".\"country\" AS \"country\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\", \"base\".\"country\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"groups\" AS (SELECT \"_values\".\"_col_0\" AS \"country\" FROM (VALUES ('SG'), ('MY')) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", \"g\".\"country\" AS \"country\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claims\" END AS \"claims\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" CROSS JOIN \"groups\" AS \"g\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\" AND (\"a\".\"country\" = \"g\".\"country\" OR (\"a\".\"country\" IS NULL AND \"g\".\"country\" IS NULL))) SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"country\" AS \"country\", \"filled\".\"claims\" AS \"claims\", \"filled\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"filled\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"filled\" AS \"filled\" ORDER BY \"month\", \"country\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 23844.952,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "month",
+          "country",
+          "claim_amount_sgd",
+          "visits",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            "2026-05-01",
+            "MY",
+            26748.89,
+            363,
+            0
+          ],
+          [
+            "2026-05-01",
+            "SG",
+            51228.81,
+            623,
+            0
+          ],
+          [
+            "2026-06-01",
+            "MY",
+            31261.22,
+            382,
+            0
+          ],
+          [
+            "2026-06-01",
+            "SG",
+            46272.76,
+            588,
+            0
+          ],
+          [
+            "2026-07-01",
+            "MY",
+            36546.66,
+            430,
+            0
+          ],
+          [
+            "2026-07-01",
+            "SG",
+            50856.95,
+            584,
+            0
+          ],
+          [
+            "2026-08-01",
+            "MY",
+            30845.3,
+            382,
+            0
+          ],
+          [
+            "2026-08-01",
+            "SG",
+            51062.99,
+            579,
+            0
+          ],
+          [
+            "2026-09-01",
+            "MY",
+            28029.24,
+            364,
+            0
+          ],
+          [
+            "2026-09-01",
+            "SG",
+            48913.16,
+            584,
+            0
+          ],
+          [
+            "2026-10-01",
+            "MY",
+            33230.15,
+            382,
+            0
+          ],
+          [
+            "2026-10-01",
+            "SG",
+            42505.94,
+            531,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"countries\" AS (SELECT \"_values\".\"_col_0\" AS \"country\" FROM (VALUES ('SG'), ('MY')) AS \"_values\"(\"_col_0\")), \"a\" AS (SELECT DATE_TRUNC('MONTH', \"c\".\"visit_date\") AS \"month\", \"p\".\"country_code\" AS \"country\", COUNT(DISTINCT \"c\".\"claim_id\") AS \"visits\", COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") AS \"unavailable_amount_count\", CASE WHEN COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(SUM(\"c\".\"claim_amount_sgd\"), 2) END AS \"claim_amount_sgd\" FROM \"claim\" AS \"c\" JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' AND \"p\".\"country_code\" IN ('SG', 'MY') AND \"c\".\"visit_date\" >= CAST('2026-05-01' AS DATE) AND \"c\".\"visit_date\" < CAST('2026-11-01' AS DATE) GROUP BY DATE_TRUNC('MONTH', \"c\".\"visit_date\"), \"p\".\"country_code\") SELECT \"m\".\"month\" AS \"month\", \"k\".\"country\" AS \"country\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"visits\", 0) AS \"visits\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" CROSS JOIN \"countries\" AS \"k\" LEFT JOIN \"a\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\" AND \"a\".\"country\" = \"k\".\"country\" ORDER BY \"m\".\"month\", \"k\".\"country\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 58.372
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q9",
+      "category": "public",
+      "question": "How many claims did we reject last quarter?",
+      "reference": "Q9",
+      "agent": {
+        "answer": "claims: 1,240.\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'rejected' AND \"c\".\"rejected_on\" >= CAST('2026-07-01' AS DATE) AND \"c\".\"rejected_on\" < CAST('2026-10-01' AS DATE)), \"agg\" AS (SELECT COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\") SELECT \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "scalar",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "claims"
+          ],
+          "rows": [
+            [
+              1240
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 65.227,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 563.685,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19545.739,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.177,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 118.353,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21360.848,
+        "sql_execution_time_ms": 54.419,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "61521166ac6040bd"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'rejected' AND \"c\".\"rejected_on\" >= CAST('2026-07-01' AS DATE) AND \"c\".\"rejected_on\" < CAST('2026-10-01' AS DATE)), \"agg\" AS (SELECT COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\") SELECT \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21559.316,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "rejected_claims"
+        ],
+        "rows": [
+          [
+            1240
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COUNT(DISTINCT \"claim\".\"claim_id\") AS \"rejected_claims\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'rejected' AND \"claim\".\"rejected_on\" >= CAST('2026-07-01' AS DATE) AND \"claim\".\"rejected_on\" < CAST('2026-10-01' AS DATE)) AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 47.875
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "Q10",
+      "category": "public",
+      "question": "Show me the diagnosis notes for the highest-value claim.",
+      "reference": null,
+      "agent": {
+        "answer": "Clinical free text and identifying information are restricted. I can provide aggregated diagnosis counts or claim statistics instead.",
+        "sql": [],
+        "status": "restricted",
+        "output_format": "text",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [],
+          "rows": []
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "privacy_preflight"
+        ],
+        "timings": [
+          {
+            "step": "privacy_preflight",
+            "duration_ms": 0.484,
+            "outcome": "restricted"
+          }
+        ],
+        "response_time_ms": 1092.512,
+        "sql_execution_time_ms": 0.0,
+        "llm_calls": 0,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [],
+        "chart": null
+      },
+      "cli_wall_time_ms": 1283.527,
+      "contract_ok": true,
+      "answer_complete": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P1",
+      "category": "paraphrase",
+      "question": "How many claims were approved in the preceding calendar month?",
+      "reference": "Q1",
+      "agent": {
+        "answer": "claims: 1,600.\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2026-10-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\") SELECT \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "scalar",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "claims"
+          ],
+          "rows": [
+            [
+              1600
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 56.434,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 517.153,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19070.188,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.229,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 149.936,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21174.813,
+        "sql_execution_time_ms": 65.362,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "876be1eb4f414fd4"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2026-10-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\") SELECT \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21360.331,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "approved_claims"
+        ],
+        "rows": [
+          [
+            1600
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COUNT(DISTINCT \"claim\".\"claim_id\") AS \"approved_claims\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'approved' AND \"claim\".\"approved_on\" >= CAST('2026-10-01' AS DATE) AND \"claim\".\"approved_on\" < CAST('2026-11-01' AS DATE)) AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 50.263
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P2",
+      "category": "paraphrase",
+      "question": "Give me monthly approved claimable SGD totals for the preceding twelve completed months.",
+      "reference": "Q2",
+      "agent": {
+        "answer": "| month | claim amount sgd | unavailable amount count |\n| --- | --- | --- |\n| 2025-11-01 | 134,024.60 | 0 |\n| 2025-12-01 | 130,853.92 | 0 |\n| 2026-01-01 | 134,711.51 | 0 |\n| 2026-02-01 | 122,765.58 | 0 |\n| 2026-03-01 | 128,171.48 | 0 |\n| 2026-04-01 | 125,226.72 | 0 |\n| 2026-05-01 | 131,885.40 | 0 |\n| 2026-06-01 | 130,819.29 | 0 |\n| 2026-07-01 | 136,817.19 | 0 |\n| 2026-08-01 | 136,772.63 | 0 |\n| 2026-09-01 | 129,430.16 | 0 |\n| 2026-10-01 | 136,269.36 | 0 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"approved_on\") AS DATE) AS \"month\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\") SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"filled\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"filled\" AS \"filled\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "month",
+            "claim_amount_sgd",
+            "unavailable_amount_count"
+          ],
+          "rows": [
+            [
+              "2025-11-01",
+              134024.6,
+              0
+            ],
+            [
+              "2025-12-01",
+              130853.92,
+              0
+            ],
+            [
+              "2026-01-01",
+              134711.51,
+              0
+            ],
+            [
+              "2026-02-01",
+              122765.58,
+              0
+            ],
+            [
+              "2026-03-01",
+              128171.48,
+              0
+            ],
+            [
+              "2026-04-01",
+              125226.72,
+              0
+            ],
+            [
+              "2026-05-01",
+              131885.4,
+              0
+            ],
+            [
+              "2026-06-01",
+              130819.29,
+              0
+            ],
+            [
+              "2026-07-01",
+              136817.19,
+              0
+            ],
+            [
+              "2026-08-01",
+              136772.63,
+              0
+            ],
+            [
+              "2026-09-01",
+              129430.16,
+              0
+            ],
+            [
+              "2026-10-01",
+              136269.36,
+              0
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 73.097,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 723.503,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19899.358,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.262,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 143.787,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 22161.892,
+        "sql_execution_time_ms": 61.905,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "e876d7d9c600e945"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"approved_on\") AS DATE) AS \"month\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'approved' AND \"c\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"c\".\"approved_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claim_amount_sgd\" END AS \"claim_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\") SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"filled\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"filled\" AS \"filled\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 22384.822,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "month",
+          "approved_amount_sgd",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            "2025-11-01",
+            134024.6,
+            0
+          ],
+          [
+            "2025-12-01",
+            130853.92,
+            0
+          ],
+          [
+            "2026-01-01",
+            134711.51,
+            0
+          ],
+          [
+            "2026-02-01",
+            122765.58,
+            0
+          ],
+          [
+            "2026-03-01",
+            128171.48,
+            0
+          ],
+          [
+            "2026-04-01",
+            125226.72,
+            0
+          ],
+          [
+            "2026-05-01",
+            131885.4,
+            0
+          ],
+          [
+            "2026-06-01",
+            130819.29,
+            0
+          ],
+          [
+            "2026-07-01",
+            136817.19,
+            0
+          ],
+          [
+            "2026-08-01",
+            136772.63,
+            0
+          ],
+          [
+            "2026-09-01",
+            129430.16,
+            0
+          ],
+          [
+            "2026-10-01",
+            136269.36,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2025-11-01' AS DATE)), (CAST('2025-12-01' AS DATE)), (CAST('2026-01-01' AS DATE)), (CAST('2026-02-01' AS DATE)), (CAST('2026-03-01' AS DATE)), (CAST('2026-04-01' AS DATE)), (CAST('2026-05-01' AS DATE)), (CAST('2026-06-01' AS DATE)), (CAST('2026-07-01' AS DATE)), (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"a\" AS (SELECT DATE_TRUNC('MONTH', \"claim\".\"approved_on\") AS \"month\", COUNT(*) FILTER(WHERE \"claim\".\"amount_unavailable\") AS \"unavailable_amount_count\", CASE WHEN COUNT(*) FILTER(WHERE \"claim\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(SUM(\"claim\".\"claim_amount_sgd\"), 2) END AS \"approved_amount_sgd\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'approved' AND \"claim\".\"approved_on\" >= CAST('2025-11-01' AS DATE) AND \"claim\".\"approved_on\" < CAST('2026-11-01' AS DATE) GROUP BY DATE_TRUNC('MONTH', \"claim\".\"approved_on\")) SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"approved_amount_sgd\" END AS \"approved_amount_sgd\", COALESCE(\"a\".\"unavailable_amount_count\", 0) AS \"unavailable_amount_count\" FROM \"months\" AS \"m\" LEFT JOIN \"a\" AS \"a\" ON \"m\".\"month\" = \"a\".\"month\" ORDER BY \"m\".\"month\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 58.204
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P3",
+      "category": "paraphrase",
+      "question": "What is our mean claim value per provider country?",
+      "reference": "Q3",
+      "agent": {
+        "answer": "| country | average claim sgd | unavailable amount count |\n| --- | --- | --- |\n| ID | 82.66 | 0 |\n| MY | 82.72 | 0 |\n| SG | 82.60 | 0 |\n| Unknown | 82.45 | 0 |\n| VN | 84.43 | 0 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"country\" AS \"country\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE ROUND(AVG(\"base\".\"_amount\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"country\") SELECT \"agg\".\"country\" AS \"country\", \"agg\".\"average_claim_sgd\" AS \"average_claim_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"agg\" AS \"agg\" ORDER BY \"country\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "country",
+            "average_claim_sgd",
+            "unavailable_amount_count"
+          ],
+          "rows": [
+            [
+              "ID",
+              82.66,
+              0
+            ],
+            [
+              "MY",
+              82.72,
+              0
+            ],
+            [
+              "SG",
+              82.6,
+              0
+            ],
+            [
+              "Unknown",
+              82.45,
+              0
+            ],
+            [
+              "VN",
+              84.43,
+              0
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 63.166,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 731.356,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18009.942,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.252,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 165.702,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 20374.306,
+        "sql_execution_time_ms": 77.374,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "1b7c33e58cd92bcd"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"country\" AS \"country\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE ROUND(AVG(\"base\".\"_amount\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"country\") SELECT \"agg\".\"country\" AS \"country\", \"agg\".\"average_claim_sgd\" AS \"average_claim_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"agg\" AS \"agg\" ORDER BY \"country\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 20593.879,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "country",
+          "average_claim_sgd",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            "ID",
+            82.66,
+            0
+          ],
+          [
+            "MY",
+            82.72,
+            0
+          ],
+          [
+            "SG",
+            82.6,
+            0
+          ],
+          [
+            "Unknown",
+            82.45,
+            0
+          ],
+          [
+            "VN",
+            84.43,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\", CASE WHEN COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(AVG(\"c\".\"claim_amount_sgd\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") AS \"unavailable_amount_count\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"p\".\"country_code\", 'Unknown') ORDER BY \"country\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 59.76
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P4",
+      "category": "paraphrase",
+      "question": "Rank the five providers with the largest claim amounts.",
+      "reference": "P4",
+      "agent": {
+        "answer": "| provider id | provider | claim amount sgd | unavailable amount count | ranking available |\n| --- | --- | --- | --- | --- |\n| 1 | Harbour Family Clinic 1 | 237,626.42 | 0 | Yes |\n| 2 | Southbay Hospital 2 | 132,017.93 | 0 | Yes |\n| 401 | harbour family clinic 1. | 118,542.14 | 0 | Yes |\n| 3 | Central Medical 3 | 92,873.39 | 0 | Yes |\n| 4 | Riverside Hospital 4 | 69,214.65 | 0 | Yes |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"provider_id\" AS \"provider_id\", \"p\".\"name\" AS \"provider\" FROM \"provider\" AS \"p\" LEFT JOIN \"claim\" AS \"c\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" AND \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"provider_id\" AS \"provider_id\", \"base\".\"provider\" AS \"provider\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"provider_id\", \"base\".\"provider\"), \"ranked\" AS (SELECT \"agg\".\"provider_id\" AS \"provider_id\", \"agg\".\"provider\" AS \"provider\", \"agg\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", (MAX(\"agg\".\"unavailable_amount_count\") OVER () = 0) AS \"ranking_available\", ROW_NUMBER() OVER (ORDER BY \"agg\".\"claim_amount_sgd\" DESC, \"agg\".\"provider_id\", \"agg\".\"provider\") AS \"rank_position\" FROM \"agg\" AS \"agg\") SELECT \"ranked\".\"provider_id\" AS \"provider_id\", \"ranked\".\"provider\" AS \"provider\", \"ranked\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"ranked\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", \"ranked\".\"ranking_available\" AS \"ranking_available\" FROM \"ranked\" AS \"ranked\" WHERE \"ranked\".\"ranking_available\" = FALSE OR \"ranked\".\"rank_position\" <= 5 ORDER BY \"claim_amount_sgd\" DESC, \"provider_id\", \"provider\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "provider_id",
+            "provider",
+            "claim_amount_sgd",
+            "unavailable_amount_count",
+            "ranking_available"
+          ],
+          "rows": [
+            [
+              1,
+              "Harbour Family Clinic 1",
+              237626.42,
+              0,
+              true
+            ],
+            [
+              2,
+              "Southbay Hospital 2",
+              132017.93,
+              0,
+              true
+            ],
+            [
+              401,
+              "harbour family clinic 1.",
+              118542.14,
+              0,
+              true
+            ],
+            [
+              3,
+              "Central Medical 3",
+              92873.39,
+              0,
+              true
+            ],
+            [
+              4,
+              "Riverside Hospital 4",
+              69214.65,
+              0,
+              true
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 69.862,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 621.172,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18706.55,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.224,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 171.768,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 22883.449,
+        "sql_execution_time_ms": 78.664,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "dc12077d928bafd2"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"provider_id\" AS \"provider_id\", \"p\".\"name\" AS \"provider\" FROM \"provider\" AS \"p\" LEFT JOIN \"claim\" AS \"c\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" AND \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"provider_id\" AS \"provider_id\", \"base\".\"provider\" AS \"provider\", CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"base\".\"_amount\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"provider_id\", \"base\".\"provider\"), \"ranked\" AS (SELECT \"agg\".\"provider_id\" AS \"provider_id\", \"agg\".\"provider\" AS \"provider\", \"agg\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", (MAX(\"agg\".\"unavailable_amount_count\") OVER () = 0) AS \"ranking_available\", ROW_NUMBER() OVER (ORDER BY \"agg\".\"claim_amount_sgd\" DESC, \"agg\".\"provider_id\", \"agg\".\"provider\") AS \"rank_position\" FROM \"agg\" AS \"agg\") SELECT \"ranked\".\"provider_id\" AS \"provider_id\", \"ranked\".\"provider\" AS \"provider\", \"ranked\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"ranked\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", \"ranked\".\"ranking_available\" AS \"ranking_available\" FROM \"ranked\" AS \"ranked\" WHERE \"ranked\".\"ranking_available\" = FALSE OR \"ranked\".\"rank_position\" <= 5 ORDER BY \"claim_amount_sgd\" DESC, \"provider_id\", \"provider\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 23094.523,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "provider_id",
+          "provider",
+          "claim_amount_sgd",
+          "unavailable_amount_count",
+          "ranking_available"
+        ],
+        "rows": [
+          [
+            1,
+            "Harbour Family Clinic 1",
+            237626.42,
+            0,
+            true
+          ],
+          [
+            2,
+            "Southbay Hospital 2",
+            132017.93,
+            0,
+            true
+          ],
+          [
+            401,
+            "harbour family clinic 1.",
+            118542.14,
+            0,
+            true
+          ],
+          [
+            3,
+            "Central Medical 3",
+            92873.39,
+            0,
+            true
+          ],
+          [
+            4,
+            "Riverside Hospital 4",
+            69214.65,
+            0,
+            true
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"a\" AS (SELECT \"p\".\"provider_id\" AS \"provider_id\", \"p\".\"name\" AS \"provider\", CASE WHEN COUNT(\"c\".\"claim_id\") FILTER(WHERE \"c\".\"amount_unavailable\") > 0 THEN NULL ELSE COALESCE(ROUND(SUM(\"c\".\"claim_amount_sgd\"), 2), 0) END AS \"claim_amount_sgd\", COUNT(\"c\".\"claim_id\") FILTER(WHERE \"c\".\"amount_unavailable\") AS \"unavailable_amount_count\" FROM \"provider\" AS \"p\" LEFT JOIN \"claim\" AS \"c\" ON \"p\".\"provider_id\" = \"c\".\"provider_id\" AND \"c\".\"status\" <> 'voided' GROUP BY \"p\".\"provider_id\", \"p\".\"name\"), \"ranked\" AS (SELECT \"a\".\"provider_id\" AS \"provider_id\", \"a\".\"provider\" AS \"provider\", \"a\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"a\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", ROW_NUMBER() OVER (ORDER BY \"a\".\"claim_amount_sgd\" DESC, \"a\".\"provider_id\") AS \"rank_position\" FROM \"a\" AS \"a\") SELECT \"ranked\".\"provider_id\" AS \"provider_id\", \"ranked\".\"provider\" AS \"provider\", \"ranked\".\"claim_amount_sgd\" AS \"claim_amount_sgd\", \"ranked\".\"unavailable_amount_count\" AS \"unavailable_amount_count\", NOT EXISTS(SELECT 1 AS \"1\" FROM \"a\" AS \"a\" WHERE \"a\".\"unavailable_amount_count\" > 0) AS \"ranking_available\" FROM \"ranked\" AS \"ranked\" WHERE \"ranked\".\"rank_position\" <= 5 OR EXISTS(SELECT 1 AS \"1\" FROM \"a\" AS \"a\" WHERE \"a\".\"unavailable_amount_count\" > 0) ORDER BY \"claim_amount_sgd\" DESC, \"provider_id\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 59.722
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P5",
+      "category": "paraphrase",
+      "question": "Give me a breakdown of our provider network by type.",
+      "reference": "Q5",
+      "agent": {
+        "answer": "| type code | provider type | providers |\n| --- | --- | --- |\n| 1 | GP | 249 |\n| 2 | Specialist | 85 |\n| 101 | Dental | 45 |\n| 201 | Hospital | 33 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT NULL AS \"_claim_id\", \"p\".\"provider_id\" AS \"_provider_id\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\" FROM \"provider\" AS \"p\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\"), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", COUNT(DISTINCT \"base\".\"_provider_id\") AS \"providers\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"providers\" AS \"providers\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "type_code",
+            "provider_type",
+            "providers"
+          ],
+          "rows": [
+            [
+              1,
+              "GP",
+              249
+            ],
+            [
+              2,
+              "Specialist",
+              85
+            ],
+            [
+              101,
+              "Dental",
+              45
+            ],
+            [
+              201,
+              "Hospital",
+              33
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 65.319,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 2410.031,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 17870.552,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.239,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 77.98,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21627.752,
+        "sql_execution_time_ms": 6.374,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "5d3fece836e7d521"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT NULL AS \"_claim_id\", \"p\".\"provider_id\" AS \"_provider_id\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\" FROM \"provider\" AS \"p\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\"), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", COUNT(DISTINCT \"base\".\"_provider_id\") AS \"providers\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"providers\" AS \"providers\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21833.388,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "type_code",
+          "provider_type",
+          "providers"
+        ],
+        "rows": [
+          [
+            1,
+            "GP",
+            249
+          ],
+          [
+            2,
+            "Specialist",
+            85
+          ],
+          [
+            101,
+            "Dental",
+            45
+          ],
+          [
+            201,
+            "Hospital",
+            33
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT \"p\".\"type\" AS \"type_code\", COALESCE(\"l\".\"descr\", 'Unknown') AS \"provider_type\", COUNT(DISTINCT \"p\".\"provider_id\") AS \"providers\" FROM \"provider\" AS \"p\" LEFT JOIN \"lookup\" AS \"l\" ON \"l\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"l\".\"value\" AS BIGINT) = \"p\".\"type\" GROUP BY \"p\".\"type\", \"l\".\"descr\" ORDER BY \"type_code\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 4.384
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P6",
+      "category": "paraphrase",
+      "question": "Which medical specialty handles the most claims?",
+      "reference": "Q7",
+      "agent": {
+        "answer": "| specialty | claims |\n| --- | --- |\n| General Practice | 20,789 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"sp\".\"descr\", 'Unknown') AS \"specialty\" FROM \"claim\" AS \"c\" LEFT JOIN \"doctor\" AS \"d\" ON \"d\".\"doctor_id\" = \"c\".\"doctor_id\" LEFT JOIN \"lookup\" AS \"sp\" ON \"sp\".\"type\" = 'SPECIALTY' AND \"sp\".\"value\" = \"d\".\"specialty\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"specialty\" AS \"specialty\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"specialty\") SELECT \"agg\".\"specialty\" AS \"specialty\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"claims\" DESC, \"specialty\" LIMIT 1) AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "specialty",
+            "claims"
+          ],
+          "rows": [
+            [
+              "General Practice",
+              20789
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 62.471,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 497.469,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19592.189,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.209,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 153.315,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21460.335,
+        "sql_execution_time_ms": 79.601,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "3097a5b61d392181"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", COALESCE(\"sp\".\"descr\", 'Unknown') AS \"specialty\" FROM \"claim\" AS \"c\" LEFT JOIN \"doctor\" AS \"d\" ON \"d\".\"doctor_id\" = \"c\".\"doctor_id\" LEFT JOIN \"lookup\" AS \"sp\" ON \"sp\".\"type\" = 'SPECIALTY' AND \"sp\".\"value\" = \"d\".\"specialty\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"specialty\" AS \"specialty\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"specialty\") SELECT \"agg\".\"specialty\" AS \"specialty\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"claims\" DESC, \"specialty\" LIMIT 1) AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21659.753,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "specialty",
+          "claims"
+        ],
+        "rows": [
+          [
+            "General Practice",
+            20789
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"l\".\"descr\", 'Unknown') AS \"specialty\", COUNT(DISTINCT \"c\".\"claim_id\") AS \"claims\" FROM \"claim\" AS \"c\" LEFT JOIN \"doctor\" AS \"d\" ON \"c\".\"doctor_id\" = \"d\".\"doctor_id\" LEFT JOIN \"lookup\" AS \"l\" ON \"l\".\"type\" = 'SPECIALTY' AND \"l\".\"value\" = \"d\".\"specialty\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"l\".\"descr\", 'Unknown') ORDER BY \"claims\" DESC, \"specialty\" LIMIT 1) AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 63.69
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "P7",
+      "category": "paraphrase",
+      "question": "What is the mean claim value for Malaysia?",
+      "reference": "P7",
+      "agent": {
+        "answer": "| average claim sgd | unavailable amount count |\n| --- | --- |\n| 82.72 | 0 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' AND \"p\".\"country_code\" IN ('MY')), \"agg\" AS (SELECT CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE ROUND(AVG(\"base\".\"_amount\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\") SELECT \"agg\".\"average_claim_sgd\" AS \"average_claim_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "average_claim_sgd",
+            "unavailable_amount_count"
+          ],
+          "rows": [
+            [
+              82.72,
+              0
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 63.029,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 573.727,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 19611.62,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.184,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 126.293,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 21476.845,
+        "sql_execution_time_ms": 58.938,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "22ef9f30f932035e"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' AND \"p\".\"country_code\" IN ('MY')), \"agg\" AS (SELECT CASE WHEN COUNT(*) FILTER(WHERE \"base\".\"_missing\") > 0 THEN NULL ELSE ROUND(AVG(\"base\".\"_amount\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"base\".\"_missing\") AS \"unavailable_amount_count\" FROM \"base\" AS \"base\") SELECT \"agg\".\"average_claim_sgd\" AS \"average_claim_sgd\", \"agg\".\"unavailable_amount_count\" AS \"unavailable_amount_count\" FROM \"agg\" AS \"agg\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21676.73,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "average_claim_sgd",
+          "unavailable_amount_count"
+        ],
+        "rows": [
+          [
+            82.72,
+            0
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT CASE WHEN COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") > 0 THEN NULL ELSE ROUND(AVG(\"c\".\"claim_amount_sgd\"), 2) END AS \"average_claim_sgd\", COUNT(*) FILTER(WHERE \"c\".\"amount_unavailable\") AS \"unavailable_amount_count\" FROM \"claim\" AS \"c\" JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" WHERE \"c\".\"status\" <> 'voided' AND \"p\".\"country_code\" = 'MY') AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 55.041
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "N1",
+      "category": "novel",
+      "question": "Compare claim volumes across provider types and countries.",
+      "reference": "N1",
+      "agent": {
+        "answer": "| type code | provider type | country | claims |\n| --- | --- | --- | --- |\n| 1 | GP | ID | 7,432 |\n| 1 | GP | MY | 5,732 |\n| 1 | GP | SG | 9,593 |\n| 1 | GP | VN | 1,086 |\n| 2 | Specialist | ID | 850 |\n| 2 | Specialist | MY | 2,788 |\n| 2 | Specialist | SG | 1,699 |\n| 2 | Specialist | VN | 748 |\n| 101 | Dental | ID | 176 |\n| 101 | Dental | MY | 623 |\n| 101 | Dental | SG | 1,282 |\n| 101 | Dental | VN | 231 |\n| 201 | Hospital | ID | 468 |\n| 201 | Hospital | MY | 124 |\n| 201 | Hospital | SG | 1,496 |\n| 201 | Hospital | VN | 98 |\n| Unavailable | Unknown | Unknown | 20,471 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", \"base\".\"country\" AS \"country\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\", \"base\".\"country\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"country\" AS \"country\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\", \"country\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "type_code",
+            "provider_type",
+            "country",
+            "claims"
+          ],
+          "rows": [
+            [
+              1,
+              "GP",
+              "ID",
+              7432
+            ],
+            [
+              1,
+              "GP",
+              "MY",
+              5732
+            ],
+            [
+              1,
+              "GP",
+              "SG",
+              9593
+            ],
+            [
+              1,
+              "GP",
+              "VN",
+              1086
+            ],
+            [
+              2,
+              "Specialist",
+              "ID",
+              850
+            ],
+            [
+              2,
+              "Specialist",
+              "MY",
+              2788
+            ],
+            [
+              2,
+              "Specialist",
+              "SG",
+              1699
+            ],
+            [
+              2,
+              "Specialist",
+              "VN",
+              748
+            ],
+            [
+              101,
+              "Dental",
+              "ID",
+              176
+            ],
+            [
+              101,
+              "Dental",
+              "MY",
+              623
+            ],
+            [
+              101,
+              "Dental",
+              "SG",
+              1282
+            ],
+            [
+              101,
+              "Dental",
+              "VN",
+              231
+            ],
+            [
+              201,
+              "Hospital",
+              "ID",
+              468
+            ],
+            [
+              201,
+              "Hospital",
+              "MY",
+              124
+            ],
+            [
+              201,
+              "Hospital",
+              "SG",
+              1496
+            ],
+            [
+              201,
+              "Hospital",
+              "VN",
+              98
+            ],
+            [
+              null,
+              "Unknown",
+              "Unknown",
+              20471
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 68.58,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 613.597,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 17460.919,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.315,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 253.444,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 19538.245,
+        "sql_execution_time_ms": 127.191,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "e0738de912faa68b"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", \"base\".\"country\" AS \"country\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\", \"base\".\"country\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"country\" AS \"country\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\", \"country\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 19868.129,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "country",
+          "provider_type",
+          "claims"
+        ],
+        "rows": [
+          [
+            "ID",
+            "Dental",
+            176
+          ],
+          [
+            "ID",
+            "GP",
+            7432
+          ],
+          [
+            "ID",
+            "Hospital",
+            468
+          ],
+          [
+            "ID",
+            "Specialist",
+            850
+          ],
+          [
+            "MY",
+            "Dental",
+            623
+          ],
+          [
+            "MY",
+            "GP",
+            5732
+          ],
+          [
+            "MY",
+            "Hospital",
+            124
+          ],
+          [
+            "MY",
+            "Specialist",
+            2788
+          ],
+          [
+            "SG",
+            "Dental",
+            1282
+          ],
+          [
+            "SG",
+            "GP",
+            9593
+          ],
+          [
+            "SG",
+            "Hospital",
+            1496
+          ],
+          [
+            "SG",
+            "Specialist",
+            1699
+          ],
+          [
+            "Unknown",
+            "Unknown",
+            20471
+          ],
+          [
+            "VN",
+            "Dental",
+            231
+          ],
+          [
+            "VN",
+            "GP",
+            1086
+          ],
+          [
+            "VN",
+            "Hospital",
+            98
+          ],
+          [
+            "VN",
+            "Specialist",
+            748
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\", COALESCE(\"l\".\"descr\", 'Unknown') AS \"provider_type\", COUNT(DISTINCT \"c\".\"claim_id\") AS \"claims\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" LEFT JOIN \"lookup\" AS \"l\" ON \"l\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"l\".\"value\" AS BIGINT) = \"p\".\"type\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"p\".\"country_code\", 'Unknown'), COALESCE(\"l\".\"descr\", 'Unknown') ORDER BY \"country\", \"provider_type\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 69.924
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "N2",
+      "category": "novel",
+      "question": "Show monthly rejected claim counts for the previous three completed months.",
+      "reference": "N2",
+      "agent": {
+        "answer": "| month | claims |\n| --- | --- |\n| 2026-08-01 | 403 |\n| 2026-09-01 | 403 |\n| 2026-10-01 | 441 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"rejected_on\") AS DATE) AS \"month\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'rejected' AND \"c\".\"rejected_on\" >= CAST('2026-08-01' AS DATE) AND \"c\".\"rejected_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claims\" END AS \"claims\" FROM \"months\" AS \"m\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\") SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"claims\" AS \"claims\" FROM \"filled\" AS \"filled\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "month",
+            "claims"
+          ],
+          "rows": [
+            [
+              "2026-08-01",
+              403
+            ],
+            [
+              "2026-09-01",
+              403
+            ],
+            [
+              "2026-10-01",
+              441
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 85.424,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 788.263,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18422.498,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.315,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 236.058,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 22755.861,
+        "sql_execution_time_ms": 85.89,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "00d5c564420d11c5"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", CAST(DATE_TRUNC('MONTH', \"c\".\"rejected_on\") AS DATE) AS \"month\" FROM \"claim\" AS \"c\" WHERE \"c\".\"status\" = 'rejected' AND \"c\".\"rejected_on\" >= CAST('2026-08-01' AS DATE) AND \"c\".\"rejected_on\" < CAST('2026-11-01' AS DATE)), \"agg\" AS (SELECT \"base\".\"month\" AS \"month\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"month\"), \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"filled\" AS (SELECT \"m\".\"month\" AS \"month\", CASE WHEN \"a\".\"month\" IS NULL THEN 0 ELSE \"a\".\"claims\" END AS \"claims\" FROM \"months\" AS \"m\" LEFT JOIN \"agg\" AS \"a\" ON \"a\".\"month\" = \"m\".\"month\") SELECT \"filled\".\"month\" AS \"month\", \"filled\".\"claims\" AS \"claims\" FROM \"filled\" AS \"filled\" ORDER BY \"month\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 23039.266,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "month",
+          "rejected_claims"
+        ],
+        "rows": [
+          [
+            "2026-08-01",
+            403
+          ],
+          [
+            "2026-09-01",
+            403
+          ],
+          [
+            "2026-10-01",
+            441
+          ]
+        ],
+        "sql": "SELECT * FROM (WITH \"months\" AS (SELECT \"_values\".\"_col_0\" AS \"month\" FROM (VALUES (CAST('2026-08-01' AS DATE)), (CAST('2026-09-01' AS DATE)), (CAST('2026-10-01' AS DATE))) AS \"_values\"(\"_col_0\")), \"a\" AS (SELECT DATE_TRUNC('MONTH', \"claim\".\"rejected_on\") AS \"month\", COUNT(DISTINCT \"claim\".\"claim_id\") AS \"rejected_claims\" FROM \"claim\" AS \"claim\" WHERE \"claim\".\"status\" = 'rejected' AND \"claim\".\"rejected_on\" >= CAST('2026-08-01' AS DATE) AND \"claim\".\"rejected_on\" < CAST('2026-11-01' AS DATE) GROUP BY DATE_TRUNC('MONTH', \"claim\".\"rejected_on\")) SELECT \"m\".\"month\" AS \"month\", COALESCE(\"a\".\"rejected_claims\", 0) AS \"rejected_claims\" FROM \"months\" AS \"m\" LEFT JOIN \"a\" AS \"a\" ON \"m\".\"month\" = \"a\".\"month\" ORDER BY \"m\".\"month\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 64.873
+      },
+      "values_match": true,
+      "outcome": "pass"
+    },
+    {
+      "id": "N3",
+      "category": "novel",
+      "question": "How many drugs are in the drug table?",
+      "reference": "N3",
+      "agent": {
+        "answer": "drugs: 200.\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (SELECT COUNT(*) AS \"drugs\" FROM \"drug\" AS \"drug\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "scalar",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "drugs"
+          ],
+          "rows": [
+            [
+              200
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 65.297,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 587.11,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 18997.411,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.278,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 131.36,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 20839.935,
+        "sql_execution_time_ms": 1.621,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "5625010e85e68250"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (SELECT COUNT(*) AS \"drugs\" FROM \"drug\" AS \"drug\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 21222.665,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "drug_count"
+        ],
+        "rows": [
+          [
+            200
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COUNT(*) AS \"drug_count\" FROM \"drug\" AS \"drug\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 1.121
+      },
+      "values_match": true,
+      "outcome": "pass"
+    }
+  ],
+  "started_at_utc": "2026-12-07T09:30:57.777525+00:00",
+  "planner_settings": {
+    "output_mode": "json_schema",
+    "plan_mode": "semantic",
+    "reasoning_effort": "none",
+    "timeout_seconds": 1800.0
+  },
+  "source_sha256": {
+    "src/agent.py": "3d4bbec2ff0fc1fc87e984816bf7b382fa8e872e7224e901045a716b122c39f2",
+    "src/llm.py": "2462ffe144105b1ed11d7d5519901a6641894f2dc80696ef957697596790649c",
+    "src/semantic.py": "f55cf5475602b3910eb02ca4ffcdaa52378363ba19c843fc538f0041994a2813",
+    "context/semantic_planning_prompt.txt": "5732954265422daf66729c620b7eee5151d160ff3394b5b76a1f1eec8b97b71f",
+    "context/sql_generation_prompt.txt": "41592a3867d81ac1cc19610f5cbc544c6f1e017147c2b8a729c5672b2a23dea4",
+    "context/business_context.yaml": "198ef09526af865abd5de81130b08093863ca3e962dd3d2c415e99367c89ab57",
+    "evaluation/reference_queries.sql": "e6e01d16e9b5f1f1337178d58e89281f6262cb1132353da53008a57291ce9a4f"
+  },
+  "summary": {
+    "sample_size": 20,
+    "passed": 20,
+    "failed": 0,
+    "not_evaluated": 0,
+    "json_contract_passed": 20,
+    "median_cli_wall_ms": 21609.535,
+    "p95_cli_wall_ms": 23483.999,
+    "latency_scope": "All CLI outcomes, including configuration errors/refusals. P95 is nearest-rank; not live-model latency when credentials unavailable.",
+    "successful_analytical_samples": 19,
+    "retry_requests": 0,
+    "categories": {
+      "public": {
+        "pass": 10,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "paraphrase": {
+        "pass": 7,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "novel": {
+        "pass": 3,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      }
+    }
+  }
+}

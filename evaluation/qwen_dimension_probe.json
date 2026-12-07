@@ -1,0 +1,347 @@
+{
+  "as_of": "2026-11-30",
+  "model_configured": true,
+  "model": "claims-qwen8b",
+  "provider_base_url": "http://127.0.0.1:11434/v1",
+  "mode": "live",
+  "cases": [
+    {
+      "id": "N1",
+      "category": "novel",
+      "question": "Compare claim volumes across provider types and countries.",
+      "reference": "N1",
+      "agent": {
+        "answer": "| type code | provider type | country | claims |\n| --- | --- | --- | --- |\n| 1 | GP | ID | 7,432 |\n| 1 | GP | MY | 5,732 |\n| 1 | GP | SG | 9,593 |\n| 1 | GP | VN | 1,086 |\n| 2 | Specialist | ID | 850 |\n| 2 | Specialist | MY | 2,788 |\n| 2 | Specialist | SG | 1,699 |\n| 2 | Specialist | VN | 748 |\n| 101 | Dental | ID | 176 |\n| 101 | Dental | MY | 623 |\n| 101 | Dental | SG | 1,282 |\n| 101 | Dental | VN | 231 |\n| 201 | Hospital | ID | 468 |\n| 201 | Hospital | MY | 124 |\n| 201 | Hospital | SG | 1,496 |\n| 201 | Hospital | VN | 98 |\n| Unavailable | Unknown | Unknown | 20,471 |\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+        "sql": [
+          "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", \"base\".\"country\" AS \"country\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\", \"base\".\"country\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"country\" AS \"country\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\", \"country\") AS \"_bounded_result\" LIMIT 1001"
+        ],
+        "status": "ok",
+        "output_format": "table",
+        "as_of": "2026-11-30",
+        "data": {
+          "columns": [
+            "type_code",
+            "provider_type",
+            "country",
+            "claims"
+          ],
+          "rows": [
+            [
+              1,
+              "GP",
+              "ID",
+              7432
+            ],
+            [
+              1,
+              "GP",
+              "MY",
+              5732
+            ],
+            [
+              1,
+              "GP",
+              "SG",
+              9593
+            ],
+            [
+              1,
+              "GP",
+              "VN",
+              1086
+            ],
+            [
+              2,
+              "Specialist",
+              "ID",
+              850
+            ],
+            [
+              2,
+              "Specialist",
+              "MY",
+              2788
+            ],
+            [
+              2,
+              "Specialist",
+              "SG",
+              1699
+            ],
+            [
+              2,
+              "Specialist",
+              "VN",
+              748
+            ],
+            [
+              101,
+              "Dental",
+              "ID",
+              176
+            ],
+            [
+              101,
+              "Dental",
+              "MY",
+              623
+            ],
+            [
+              101,
+              "Dental",
+              "SG",
+              1282
+            ],
+            [
+              101,
+              "Dental",
+              "VN",
+              231
+            ],
+            [
+              201,
+              "Hospital",
+              "ID",
+              468
+            ],
+            [
+              201,
+              "Hospital",
+              "MY",
+              124
+            ],
+            [
+              201,
+              "Hospital",
+              "SG",
+              1496
+            ],
+            [
+              201,
+              "Hospital",
+              "VN",
+              98
+            ],
+            [
+              null,
+              "Unknown",
+              "Unknown",
+              20471
+            ]
+          ]
+        },
+        "assumptions": [
+          "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+          "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+          "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+          "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+          "Country is provider geography; unmatched dimensions are Unknown."
+        ],
+        "limitations": [
+          "Financial definitions and FX target/date convention require data owner confirmation.",
+          "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+          "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+        ],
+        "execution_path": [
+          "prepare_context",
+          "initialise_planner",
+          "plan",
+          "compile_semantic_plan",
+          "validate_execute_format"
+        ],
+        "timings": [
+          {
+            "step": "prepare_context",
+            "duration_ms": 59.443,
+            "outcome": "ok"
+          },
+          {
+            "step": "initialise_planner",
+            "duration_ms": 521.809,
+            "outcome": "ok"
+          },
+          {
+            "step": "plan",
+            "duration_ms": 23563.795,
+            "outcome": "planned"
+          },
+          {
+            "step": "compile_semantic_plan",
+            "duration_ms": 0.202,
+            "outcome": "ok"
+          },
+          {
+            "step": "validate_execute_format",
+            "duration_ms": 152.805,
+            "outcome": "ok"
+          }
+        ],
+        "response_time_ms": 25527.042,
+        "sql_execution_time_ms": 79.353,
+        "llm_calls": 1,
+        "retry_count": 0,
+        "errors": [],
+        "query_events": [
+          {
+            "outcome": "proposed",
+            "fingerprint": "e0738de912faa68b"
+          },
+          {
+            "outcome": "succeeded",
+            "sql": "SELECT * FROM (WITH \"base\" AS (SELECT DISTINCT \"c\".\"claim_id\" AS \"_claim_id\", \"c\".\"provider_id\" AS \"_provider_id\", \"c\".\"claim_amount_sgd\" AS \"_amount\", \"c\".\"submitted_amount_sgd\" AS \"_submitted\", \"c\".\"amount_unavailable\" AS \"_missing\", \"c\".\"submitted_amount_unavailable\" AS \"_submitted_missing\", \"p\".\"type\" AS \"type_code\", COALESCE(\"pt\".\"descr\", 'Unknown') AS \"provider_type\", COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" LEFT JOIN \"lookup\" AS \"pt\" ON \"pt\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"pt\".\"value\" AS BIGINT) = \"p\".\"type\" WHERE \"c\".\"status\" <> 'voided'), \"agg\" AS (SELECT \"base\".\"type_code\" AS \"type_code\", \"base\".\"provider_type\" AS \"provider_type\", \"base\".\"country\" AS \"country\", COUNT(DISTINCT \"base\".\"_claim_id\") AS \"claims\" FROM \"base\" AS \"base\" GROUP BY \"base\".\"type_code\", \"base\".\"provider_type\", \"base\".\"country\") SELECT \"agg\".\"type_code\" AS \"type_code\", \"agg\".\"provider_type\" AS \"provider_type\", \"agg\".\"country\" AS \"country\", \"agg\".\"claims\" AS \"claims\" FROM \"agg\" AS \"agg\" ORDER BY \"type_code\", \"provider_type\", \"country\") AS \"_bounded_result\" LIMIT 1001"
+          }
+        ],
+        "chart": null
+      },
+      "cli_wall_time_ms": 25721.435,
+      "contract_ok": true,
+      "answer_complete": true,
+      "reference_result": {
+        "columns": [
+          "country",
+          "provider_type",
+          "claims"
+        ],
+        "rows": [
+          [
+            "ID",
+            "Dental",
+            176
+          ],
+          [
+            "ID",
+            "GP",
+            7432
+          ],
+          [
+            "ID",
+            "Hospital",
+            468
+          ],
+          [
+            "ID",
+            "Specialist",
+            850
+          ],
+          [
+            "MY",
+            "Dental",
+            623
+          ],
+          [
+            "MY",
+            "GP",
+            5732
+          ],
+          [
+            "MY",
+            "Hospital",
+            124
+          ],
+          [
+            "MY",
+            "Specialist",
+            2788
+          ],
+          [
+            "SG",
+            "Dental",
+            1282
+          ],
+          [
+            "SG",
+            "GP",
+            9593
+          ],
+          [
+            "SG",
+            "Hospital",
+            1496
+          ],
+          [
+            "SG",
+            "Specialist",
+            1699
+          ],
+          [
+            "Unknown",
+            "Unknown",
+            20471
+          ],
+          [
+            "VN",
+            "Dental",
+            231
+          ],
+          [
+            "VN",
+            "GP",
+            1086
+          ],
+          [
+            "VN",
+            "Hospital",
+            98
+          ],
+          [
+            "VN",
+            "Specialist",
+            748
+          ]
+        ],
+        "sql": "SELECT * FROM (SELECT COALESCE(\"p\".\"country_code\", 'Unknown') AS \"country\", COALESCE(\"l\".\"descr\", 'Unknown') AS \"provider_type\", COUNT(DISTINCT \"c\".\"claim_id\") AS \"claims\" FROM \"claim\" AS \"c\" LEFT JOIN \"provider\" AS \"p\" ON \"c\".\"provider_id\" = \"p\".\"provider_id\" LEFT JOIN \"lookup\" AS \"l\" ON \"l\".\"type\" = 'PROVIDER_TYPE' AND TRY_CAST(\"l\".\"value\" AS BIGINT) = \"p\".\"type\" WHERE \"c\".\"status\" <> 'voided' GROUP BY COALESCE(\"p\".\"country_code\", 'Unknown'), COALESCE(\"l\".\"descr\", 'Unknown') ORDER BY \"country\", \"provider_type\") AS \"_bounded_result\" LIMIT 1001",
+        "execution_time_ms": 57.825
+      },
+      "values_match": true,
+      "outcome": "pass"
+    }
+  ],
+  "started_at_utc": "2026-12-07T09:23:11.491475+00:00",
+  "planner_settings": {
+    "output_mode": "json_schema",
+    "plan_mode": "semantic",
+    "reasoning_effort": "none",
+    "timeout_seconds": 1800.0
+  },
+  "source_sha256": {
+    "src/agent.py": "3d4bbec2ff0fc1fc87e984816bf7b382fa8e872e7224e901045a716b122c39f2",
+    "src/llm.py": "2462ffe144105b1ed11d7d5519901a6641894f2dc80696ef957697596790649c",
+    "src/semantic.py": "f55cf5475602b3910eb02ca4ffcdaa52378363ba19c843fc538f0041994a2813",
+    "context/semantic_planning_prompt.txt": "68ef96aa33cb8a8b7f9c53f9c0409d3b46dbf61e16216ea9afce33eb8efb273a",
+    "context/sql_generation_prompt.txt": "41592a3867d81ac1cc19610f5cbc544c6f1e017147c2b8a729c5672b2a23dea4",
+    "context/business_context.yaml": "198ef09526af865abd5de81130b08093863ca3e962dd3d2c415e99367c89ab57",
+    "evaluation/reference_queries.sql": "e6e01d16e9b5f1f1337178d58e89281f6262cb1132353da53008a57291ce9a4f"
+  },
+  "summary": {
+    "sample_size": 1,
+    "passed": 1,
+    "failed": 0,
+    "not_evaluated": 0,
+    "json_contract_passed": 1,
+    "median_cli_wall_ms": 25721.435,
+    "p95_cli_wall_ms": 25721.435,
+    "latency_scope": "All CLI outcomes, including configuration errors/refusals. P95 is nearest-rank; not live-model latency when credentials unavailable.",
+    "successful_analytical_samples": 1,
+    "retry_requests": 0,
+    "categories": {
+      "public": {
+        "pass": 0,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "paraphrase": {
+        "pass": 0,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      },
+      "novel": {
+        "pass": 1,
+        "fail": 0,
+        "reference_failed": 0,
+        "not_evaluated_missing_credentials": 0
+      }
+    }
+  }
+}

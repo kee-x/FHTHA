@@ -1,0 +1,75 @@
+{
+  "answer": "drug count: 200.\n\nScope: latest known claims through 2026-11-30. Amounts labelled SGD use the stored-rate direction assumption; visits are claim proxies.",
+  "sql": [
+    "SELECT * FROM (SELECT COUNT(*) AS \"drug_count\" FROM \"drug\" AS \"drug\") AS \"_bounded_result\" LIMIT 1001"
+  ],
+  "status": "ok",
+  "output_format": "scalar",
+  "as_of": "2026-11-30",
+  "data": {
+    "columns": [
+      "drug_count"
+    ],
+    "rows": [
+      [
+        200
+      ]
+    ]
+  },
+  "assumptions": [
+    "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+    "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+    "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+    "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+    "Country is provider geography; unmatched dimensions are Unknown."
+  ],
+  "limitations": [
+    "Financial definitions and FX target/date convention require data owner confirmation.",
+    "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+    "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+  ],
+  "execution_path": [
+    "prepare_context",
+    "initialise_planner",
+    "plan",
+    "validate_execute_format"
+  ],
+  "timings": [
+    {
+      "step": "prepare_context",
+      "duration_ms": 800.398,
+      "outcome": "ok"
+    },
+    {
+      "step": "initialise_planner",
+      "duration_ms": 2690.453,
+      "outcome": "ok"
+    },
+    {
+      "step": "plan",
+      "duration_ms": 199279.289,
+      "outcome": "planned"
+    },
+    {
+      "step": "validate_execute_format",
+      "duration_ms": 370.395,
+      "outcome": "ok"
+    }
+  ],
+  "response_time_ms": 206769.483,
+  "sql_execution_time_ms": 3.808,
+  "llm_calls": 1,
+  "retry_count": 0,
+  "errors": [],
+  "query_events": [
+    {
+      "outcome": "proposed",
+      "fingerprint": "7c7bfaa171268889"
+    },
+    {
+      "outcome": "succeeded",
+      "sql": "SELECT * FROM (SELECT COUNT(*) AS \"drug_count\" FROM \"drug\" AS \"drug\") AS \"_bounded_result\" LIMIT 1001"
+    }
+  ],
+  "chart": null
+}

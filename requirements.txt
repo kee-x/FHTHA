@@ -1,0 +1,7 @@
+duckdb==2.0.1
+sqlglot==30.38.0
+pydantic==2.14.4
+langgraph==1.2.25
+openai==3.65.0
+python-dotenv==1.2.4
+PyYAML==6.0.4

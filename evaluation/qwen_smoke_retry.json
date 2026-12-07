@@ -1,0 +1,52 @@
+{
+  "answer": "The available schema cannot answer this request. Ask about claims, providers, diagnoses, specialties or drugs.",
+  "sql": [],
+  "status": "unsupported",
+  "output_format": "text",
+  "as_of": "2026-11-30",
+  "data": {
+    "columns": [],
+    "rows": []
+  },
+  "assumptions": [
+    "Latest claim version known by the end of the supplied reference date; future visits excluded.",
+    "Net status precedence: voided, rejected, approved, pending; ordinary activity excludes voided claims.",
+    "Claim amount means claimable amount, not verified paid amount; visits are distinct-claim proxies.",
+    "SGD values assume the stored rate is local units per SGD; exact historical market FX is unverified.",
+    "Country is provider geography; unmatched dimensions are Unknown."
+  ],
+  "limitations": [
+    "Financial definitions and FX target/date convention require data owner confirmation.",
+    "Unmatched dimensions, event-date anomalies and ingestion-based history limit attribution.",
+    "Model-generated SQL semantics require evaluation; deterministic policy does not prove analytical correctness."
+  ],
+  "execution_path": [
+    "prepare_context",
+    "initialise_planner",
+    "plan"
+  ],
+  "timings": [
+    {
+      "step": "prepare_context",
+      "duration_ms": 143.767,
+      "outcome": "ok"
+    },
+    {
+      "step": "initialise_planner",
+      "duration_ms": 1681.854,
+      "outcome": "ok"
+    },
+    {
+      "step": "plan",
+      "duration_ms": 60879.629,
+      "outcome": "unsupported"
+    }
+  ],
+  "response_time_ms": 65834.646,
+  "sql_execution_time_ms": 0.0,
+  "llm_calls": 1,
+  "retry_count": 0,
+  "errors": [],
+  "query_events": [],
+  "chart": null
+}

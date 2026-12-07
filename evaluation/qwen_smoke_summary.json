@@ -1,0 +1,39 @@
+{
+  "purpose": "Local connection and one-question smoke verification; not an accuracy benchmark.",
+  "model": "qwen3:8b",
+  "profile": "claims-qwen8b",
+  "ollama_version": "0.40.21",
+  "quantization": "Q4_K_M",
+  "context_length": 16384,
+  "question": "How many drugs are in the drug table?",
+  "as_of": "2026-11-30",
+  "expected_drug_count": 200,
+  "actual_drug_count": 200,
+  "working_reasoning_effort": "low",
+  "attempts": [
+    {
+      "file": "qwen_smoke.json",
+      "status": "insufficient_information",
+      "response_time_ms": 103492.484,
+      "llm_calls": 1,
+      "sql": []
+    },
+    {
+      "file": "qwen_smoke_retry.json",
+      "status": "unsupported",
+      "response_time_ms": 65834.646,
+      "llm_calls": 1,
+      "sql": []
+    },
+    {
+      "file": "qwen_smoke_thinking.json",
+      "status": "ok",
+      "response_time_ms": 206769.483,
+      "llm_calls": 1,
+      "sql": [
+        "SELECT * FROM (SELECT COUNT(*) AS \"drug_count\" FROM \"drug\" AS \"drug\") AS \"_bounded_result\" LIMIT 1001"
+      ]
+    }
+  ],
+  "full_evaluation_completed": false
+}

@@ -1,0 +1,5 @@
+FROM qwen3:8b
+# This application's schema, semantics and date context exceed small defaults.
+PARAMETER num_ctx 16384
+PARAMETER num_predict 4096
+PARAMETER temperature 0

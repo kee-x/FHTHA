@@ -1,0 +1,22 @@
+{
+  "model": "claims-qwen8b",
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "output_mode": "json_schema",
+  "timeout_seconds": 1800.0,
+  "plan_mode": "semantic",
+  "reasoning_effort": "none",
+  "ollama_version": "0.40.21",
+  "details": {
+    "parent_model": "qwen3:8b",
+    "format": "gguf",
+    "family": "qwen3",
+    "families": [
+      "qwen3"
+    ],
+    "parameter_size": "8.2B",
+    "quantization_level": "Q4_K_M",
+    "runner": "llamacpp"
+  },
+  "parameters": "repeat_penalty                 1\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0\ntop_k                          20\ntop_p                          0.95\nnum_ctx                        16384\nnum_predict                    4096",
+  "python_version": "3.12.13"
+}
